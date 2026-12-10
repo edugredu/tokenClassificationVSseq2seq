@@ -1,0 +1,16 @@
+system                     decoding            F1 F1 noTypeNorm F1 allOcc validJSON%  trunc% labelsOK%
+base_llama2                penalized   2.68±2.40          0.91      3.29       18.4    64.1      49.0
+base_llama2                clean       8.83±5.44          8.82     10.22       13.9    55.6      99.2
+base_llama3                clean     (pending)
+base_llama3_1              clean     (pending)
+base_llama3_2              penalized  46.13±2.55         18.27     52.54       85.1     8.0      34.0
+base_llama3_2              clean      63.26±0.42         63.48     70.83       98.3     1.5      99.2
+cont_llama2_cima_e1        penalized  10.83±0.39          2.43     13.25       26.4    47.3      22.6
+cont_llama2_cima_e1        clean       0.92±0.65          0.92      1.09        1.3    47.3     100.0
+cont_llama3_fda_e1         penalized  45.46±1.84         20.67     51.33       85.1     6.8      34.4
+cont_llama3_fda_e1         clean      62.01±0.85         62.07     68.30       93.7     6.0      99.8
+cont_llama3_1_fda_e1       penalized  48.90±0.27         22.70     54.36       87.9     4.0      33.0
+cont_llama3_1_fda_e1       clean      65.57±1.39         65.78     72.29       97.3     2.7      98.9
+cont_llama3_2_cimafda_e1   penalized  49.96±1.63         17.61     57.09       89.9     2.0      30.2
+cont_llama3_2_cimafda_e1   clean      63.93±0.59         64.00     71.95       98.4     1.5      99.8
+DONE

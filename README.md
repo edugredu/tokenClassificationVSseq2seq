@@ -1,121 +1,88 @@
-# Evaluating Causal Decoder-Only Architectures for Spanish Clinical Named Entity Recognition: Performance Boundaries and Asymmetric Domain Adaptation
+# What Really Limits Generative Clinical Entity Extraction?
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This repository contains the official implementation of the paper "Evaluating Causal Decoder-Only Architectures for Spanish Clinical Named Entity Recognition: Performance Boundaries and Asymmetric Domain Adaptation" which presents a systematic comparison of two Named Entity Recognition (NER) approaches for Spanish clinical text using Llama models.
+Code, configurations, statistical analysis and test-set predictions for the paper
+**"What Really Limits Generative Clinical Entity Extraction? A Controlled Study of Decoding, Continual Pretraining and Token Classification with Open Decoder-Only LLMs on Spanish Pharmacological Text"** (Grande, Muñoz, Gutiérrez, Saquete and Mitkov; under review).
 
-## Repository Structure
+The study compares, on the [PharmaCoNER](https://temu.bsc.es/pharmaconer/) Spanish clinical NER benchmark:
+- **token classification** with decoder-only LLMs (LoRA + linear head) and a Spanish clinical encoder;
+- **generative extraction** (LoRA instruction tuning to output a JSON list of entities);
+- **continual pretraining** of Llama models on public pharmacological corpora (CIMA, DailyMed), against matched controls;
+- **two decoding configurations** for the generative models (with and without anti-repetition penalties).
+
+Backbones: Llama 2 7B, Llama 3 8B, Llama 3.1 8B, Llama 3.2 3B, Qwen3 8B Base, Salamandra 7B, and `PlanTL-GOB-ES/roberta-base-biomedical-clinical-es`.
+
+## Repository structure
 
 ```
 Data/
-  mixData.py                        # Utility for mixing/processing datasets
+  mixData.py                         # Build the combined CIMA+DailyMed corpus
 
-Continual/                        # Implementation of continual pre-training
-  convert_fabric_to_hf_models.py  # Convert trained models to HF format
-  fabric_code_llama.py            # Lightning Fabric training code
-  llama_model.json                # Llama model configuration
-  preprocessing_causal_lm.py      # Data preprocessing for causal LM
-  runContinual.sh                 # Script to run continual pre-training
-  runConversion.sh                # Script to run model conversion
-  models/                         # Model definition modules
-    __init__.py
-    models_class.py               # Model class definitions
-  utils/                          # Utility functions
-    logger.py                     # Logging utilities
-    speed_monitor.py              # Training speed monitoring
+Continual/                           # Continual pretraining (Lightning Fabric, FSDP)
+  preprocessing_causal_lm.py         # Tokenisation into 2,048-token windows (512 overlap)
+  fabric_code_llama.py               # Training loop
+  convert_fabric_to_hf_models.py     # Export checkpoints to Hugging Face format
+  llama_model.json, runContinual.sh, runConversion.sh, models/, utils/
+
+TokenClassification/
+  llama_pharmacoNER_tc.py            # Token classification (Llama, Qwen3, Salamandra): LoRA + linear head
+  encoder_pharmaconer.py             # Encoder baseline (RoBERTa-bio-clinical-es), same splits and scoring
+  tokcls_controls.slurm              # Base-checkpoint Llama 3.2 baseline + encoder runs
+  llama_pharmacoNER.py, modeling_llama.py, inference.py, runTraining.sh   # original scripts
 
 Generative/
-  basePromptInstruction.txt         # Base prompt template for seq2seq approach
-  codeInstrution.py                 # Instruction tuning implementation
-  infer_entities.py                 # Entity extraction inference script
-  lengthAnalysis.py                 # Analysis of text/entity length distributions
-  prompts.ipynb                     # Notebook for generating prompts
-  runAnalysis.sh                    # Script to run length analysis
-  runInference_continuedBase.sh     # Script for inference using the trained models previously continually pre-trained
-  runInference_instructedBase.sh    # Script for inference using the trained models taking published instructed-tuned models as base
-  runInstruction_continuedBase.sh   # Script for instruction tuning using continually pre-trained models as base
-  runInstruction_instructedBase.sh  # Script for instruction tuning using published instructed-tuned models as base
-  summarize_inference_metrics.sh    # Script to summarize inference metrics
+  codeInstruction.py                 # Instruction tuning (TRL SFT, LoRA r=64)
+  infer_entities.py                  # Inference, JSON parsing, label normalisation, offset alignment
+                                     #   --repetition_penalty / --no_repeat_ngram_size / --retry_mode {penalized,off}
+  basePromptInstruction.txt          # Prompt (Spanish)
+  controls/
+    instruction_train_base_control.sh    # Base-start controls (30 epochs, no continual pretraining)
+    instruction_train_instruct30.sh      # Instruct-start controls (30 epochs)
+    instruction_train_continued_models.sh# Continually pretrained checkpoints (30 epochs)
+    infer_nopenalty.sh, infer_nopenalty_all.sh  # Clean decoding (no penalties, no retry) on the same adapters
+    e7_new_backbones.sh                  # Qwen3 8B and Salamandra 7B (token classification + generative)
+  run*.sh, lengthAnalysis.py, prompts.ipynb    # original scripts
 
-Seq2Seq/
-  Fine-tuning/                      # Token classification fine-tuning
-    inference.py                    # Inference for token classification
-    llama_pharmacoNER.py            # PharmaCoNER dataset handler
-    modeling_llama.py               # Custom Llama modeling code
-    runTraining.sh                  # Script to run token classification training and inference
+Analysis/
+  bootstrap_stats.py                 # Document-level hierarchical bootstrap (docs x seeds) + Holm correction
+  autofix_ablation.py                # Contribution of each generative post-processing step
+  nopenalty_compare.py               # Penalized vs clean decoding diagnostics
+  corpus_tokens.py                   # Continual pretraining token budget
+  make_tables.py                     # Generates every results table of the paper
+  export_predictions.py              # Builds the Predictions/ folder
+  results/                           # Bootstrap results, per-type scores and diagnostics (CSV / Markdown)
+
+Predictions/                         # Test-set predictions of every system and seed (gzipped TSV: file, type, start, end, text)
+                                     # TC offsets are word indices within the sentence; generative offsets are characters.
+                                     # Some Llama 2 clean-decoding files are empty: those runs produced no parsable entities.
+  token_classification/              # <system>_s<seed>.tsv.gz
+  generative_clean/                  # scored predictions + raw model outputs (*.raw.jsonl.gz)
+  generative_penalized/              # same adapters, original penalized decoding
 ```
 
-## Getting Started
+## Reproducing the analysis
 
-### Prerequisites
-
-- Python 3.8+
-- PyTorch 2.0+
-- Transformers 4.30+
-- Lightning 2.0+
-- NVIDIA GPUs with at least 24GB VRAM for token classification and 40GB for continual pre-training
-
-### Installation
+`bootstrap_stats.py` reads the BRAT outputs from our experiment folder layout (`ROOT` at the top of the script) and caches
+per-document counts; `make_tables.py` builds the LaTeX tables from those results (paths at the top of the script). The exported predictions in
+`Predictions/` contain the same system outputs in a flat format.
 
 ```bash
-git clone https://github.com/edugredu/tokenClassificationVSseq2seq.git
-cd tokenClassificationVSseq2seq
-pip install -r requirements.txt  # Note: Create this file with your dependencies
+pip install -r requirements.txt
+python Analysis/bootstrap_stats.py --decoding clean            # add --drop_unclear for the no-UNCLEAR variant
+python Analysis/make_tables.py
 ```
 
-### Continual Pre-training
+The training and inference scripts were run on a Slurm cluster with NVIDIA A100 40GB GPUs. They contain absolute paths
+to our cluster that must be adapted. Set your Hugging Face token with `huggingface-cli login`; no credentials are
+included in this repository.
 
-To run continual pre-training with Llama models on medical corpora:
+## Data
 
-```bash
-cd Seq2Seq/Continual
-./runContinual.sh
-```
-
-### Token Classification Fine-tuning
-
-To fine-tune the models for token classification:
-
-```bash
-cd Seq2Seq
-./runTraining.sh
-```
-
-### Sequence-to-Sequence Instruction Tuning
-
-To run instruction tuning for the seq2seq approach:
-
-```bash
-cd Generative
-./runInstruction_continuedBase.sh
-./runInstruction_instructedBase.sh
-```
-
-### Inference
-
-For token classification inference, it is included in the `runTraining.sh` script after training.
-
-For sequence-to-sequence inference:
-```bash
-cd Generative
-./runInference_continuedBase.sh
-./runInference_instructedBase.sh
-```
-
-## Model availability
-
-All trained models (continually pre-trained, token classification fine-tuned, and instruction-tuned) will be available upon request, as they are a huge set of files. Please contact the author for access.
-
-## Citation
-
-To be added upon publication.
+PharmaCoNER, CIMA and DailyMed are public, but their texts are not redistributed here. Obtain them from the official sources:
+[PharmaCoNER](https://temu.bsc.es/pharmaconer/), [CIMA](https://cima.aemps.es/), [DailyMed](https://dailymed.nlm.nih.gov/).
+The prediction files contain only system outputs (entity strings and offsets) and raw generated text.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-- PharmaCoNER corpus and evaluation library
-- DailyMed by the National Library of Medicine
-- CIMA by the Spanish Agency of Medicines and Medical Devices
+MIT (code). Model weights are subject to the licenses of their original providers.

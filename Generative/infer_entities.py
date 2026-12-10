@@ -26,7 +26,9 @@ def ensure_chat_template(tokenizer, model_id: str, hf_token: str = ""):
 
     model_id_lower = model_id.lower()
     fallback_id = None
-    if ("llama2" in model_id_lower or "llama-2-7b" in model_id_lower) and "chat" not in model_id_lower:
+    if "salamandra" in model_id_lower and "instruct" not in model_id_lower:  # E7: BSC base model ships no chat template
+        fallback_id = "BSC-LT/salamandra-7b-instruct"
+    elif ("llama2" in model_id_lower or "llama-2-7b" in model_id_lower) and "chat" not in model_id_lower:
         fallback_id = "meta-llama/Llama-2-7b-chat-hf"
     elif ("llama3_2" in model_id_lower or "llama-3.2-3b" in model_id_lower) and "instruct" not in model_id_lower:
         fallback_id = "meta-llama/Llama-3.2-3B-Instruct"
@@ -346,6 +348,8 @@ def parse_args():
     parser.add_argument("--n_trials", type=int, default=50)
     parser.add_argument("--eval_subset_size", type=int, default=50)
     parser.add_argument("--max_samples", type=int, default=0, help="Limit number of test samples (0 = all).")
+    parser.add_argument("--retry_mode", type=str, default="penalized", choices=["penalized", "off"],
+                        help="penalized: on invalid JSON, regenerate with repetition_penalty>=1.1 and no_repeat_ngram_size>=3 (original behaviour); off: no retry.")
     return parser.parse_args()
 
 
@@ -454,7 +458,7 @@ def main():
             ground_truth = normalize_ground_truth(example.get("assistant", []))
 
             json_ok = is_json_parsable(truncate_at_valid_json(assistant_response))
-            if not json_ok:
+            if not json_ok and args.retry_mode == "penalized":
                 retry_used = True
                 retry_max = min(args.max_new_tokens, 512)
                 retry_rep = max(args.repetition_penalty, 1.1)

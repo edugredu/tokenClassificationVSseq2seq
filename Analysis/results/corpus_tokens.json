@@ -1,0 +1,34 @@
+{
+ "CIMA (es) | Llama 2 (32k vocab)": {
+  "docs": 15309,
+  "words": 45857389,
+  "tokens": 101775764,
+  "windows_2048": 66260,
+  "tokens_seen_per_epoch": 135700480,
+  "optimizer_steps_per_epoch": 5522
+ },
+ "CIMA (es) | Llama 3/3.1/3.2 (128k vocab)": {
+  "docs": 15309,
+  "words": 45857389,
+  "tokens": 87016736,
+  "windows_2048": 56652,
+  "tokens_seen_per_epoch": 116023296,
+  "optimizer_steps_per_epoch": 4721
+ },
+ "DailyMed/FDA (en) | Llama 2 (32k vocab)": {
+  "docs": 105674,
+  "words": 282174492,
+  "tokens": 682541450,
+  "windows_2048": 444363,
+  "tokens_seen_per_epoch": 910055424,
+  "optimizer_steps_per_epoch": 37031
+ },
+ "DailyMed/FDA (en) | Llama 3/3.1/3.2 (128k vocab)": {
+  "docs": 105674,
+  "words": 282174492,
+  "tokens": 517773147,
+  "windows_2048": 337092,
+  "tokens_seen_per_epoch": 690364416,
+  "optimizer_steps_per_epoch": 28091
+ }
+}
