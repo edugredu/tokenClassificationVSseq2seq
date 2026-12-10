@@ -69,7 +69,8 @@ per-document counts; `make_tables.py` builds the LaTeX tables from those results
 
 ```bash
 pip install -r requirements.txt
-python Analysis/bootstrap_stats.py --decoding clean            # add --drop_unclear for the no-UNCLEAR variant
+python Analysis/bootstrap_stats.py --decoding clean --drop_unclear   # official 3-class scoring (primary)
+python Analysis/bootstrap_stats.py --decoding clean                  # 4-class scoring (UNCLEAR kept)
 python Analysis/make_tables.py
 ```
 
