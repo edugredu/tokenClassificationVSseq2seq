@@ -181,18 +181,17 @@ def main():
                 fam["T1: token-cls CPT vs matched baseline"].append((f"tc|{m}|{c}_{e}", f"tc|{m}|baseline"))
         fam["C1: controls"] += [(f"gen|{m}|instruct30", f"gen|{m}|base_control"),
                                 (f"gen|{m}|instruct6", f"gen|{m}|instruct30")]
-        fam["P1: paradigm (best of each)"].append(
-            (max((f"tc|{m}|{c}_{e}" for c in CORPORA for e in ["e1", "e2"]), key=lambda n: point[n][2]),
-             max((f"gen|{m}|{c}_{e}" for c in CORPORA for e in ["e1", "e2"]), key=lambda n: point[n][2])))
-    best_tc = max((n for n in systems if n.startswith("tc|llama")), key=lambda n: point[n][2])
-    fam["P1: paradigm (best of each)"].append(("tc|encoder|roberta_bio_clin", best_tc))
+    # Prespecified (no selection on test F1): paradigm gap without CPT for every backbone; new backbones and the
+    # encoder against a fixed reference (Llama 3.1 8B, the most recent Llama of comparable size).
+    for m in MODELS + ["qwen3_8b", "salamandra_7b"]:
+        if f"tc|{m}|baseline" in systems:
+            fam["P1: paradigm, no CPT"].append((f"tc|{m}|baseline", f"gen|{m}|base_control"))
     if "tc|salamandra_7b|baseline" in systems:
-        fam["N1: new backbones (E7)"] = [
-            ("tc|salamandra_7b|baseline", best_tc), ("tc|qwen3_8b|baseline", best_tc),
-            ("tc|encoder|roberta_bio_clin", "tc|salamandra_7b|baseline"),
+        fam["N1: backbones vs Llama 3.1 and encoder"] = [
+            ("tc|salamandra_7b|baseline", "tc|llama3_1|baseline"), ("tc|qwen3_8b|baseline", "tc|llama3_1|baseline"),
             ("gen|qwen3_8b|base_control", "gen|llama3_1|base_control"),
-            ("tc|qwen3_8b|baseline", "gen|qwen3_8b|base_control"),
-            ("tc|salamandra_7b|baseline", "gen|salamandra_7b|base_control")]
+            ("tc|encoder|roberta_bio_clin", "tc|llama3_1|baseline"),
+            ("tc|encoder|roberta_bio_clin", "tc|salamandra_7b|baseline")]
 
     n_docs = len(doc_ids)
     W_chunks = [rng.multinomial(n_docs, np.full(n_docs, 1 / n_docs), size=min(1000, args.B - i)).astype(np.float64)
@@ -221,13 +220,13 @@ def main():
             pooled = lambda n: float(f1(*systems[n][1][:, 0].sum((0, 2))) * 100)
             p = min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()) + 1 / args.B)
             recs.append([fname, a, b, round(point[a][2], 2), round(point[b][2], 2), round(point[a][2] - point[b][2], 2),
-                         round(pooled(a) - pooled(b), 2), round(float(np.percentile(d, 2.5)), 2),
+                         round(pooled(a) - pooled(b), 2), round(pooled(a), 2), round(pooled(b), 2), round(float(np.percentile(d, 2.5)), 2),
                          round(float(np.percentile(d, 97.5)), 2), p])
             ps.append(p)
         for r, adj in zip(recs, holm(np.array(ps))):
             rows.append(r + [round(float(adj), 4), "yes" if adj < 0.05 else "no"])
 
-    hdr = ["family", "system_a", "system_b", "F1_a", "F1_b", "dF1_mean_of_seeds", "dF1_pooled",
+    hdr = ["family", "system_a", "system_b", "F1_a", "F1_b", "dF1_mean_of_seeds", "dF1_pooled", "F1_a_pooled", "F1_b_pooled",
            "CI95_low", "CI95_high", "p_boot", "p_holm", "significant"]
     with open(OUT / f"bootstrap_results{tag}.csv", "w", newline="") as f:
         csv.writer(f).writerows([hdr] + rows)
@@ -236,13 +235,13 @@ def main():
 
     rep = [f"# Bootstrap report{tag}", "",
            f"B = {args.B}; hierarchical (250 documents x 3 seeds); paired documents; Holm within family. "
-           f"UNCLEAR {'excluded' if args.drop_unclear else 'included (as in the official evaluator runs)'}.", ""]
+           f"UNCLEAR {'excluded (official 3-class PharmaCoNER scoring)' if args.drop_unclear else 'included (4-class scoring)'}.", ""]
     for fname in fam:
         rep += [f"## {fname}", "", "| A | B | F1 A | F1 B | ΔF1 | 95% CI | p (Holm) |", "|---|---|---|---|---|---|---|"]
         for r in rows:
             if r[0] == fname:
-                rep.append(f"| {r[1]} | {r[2]} | {r[3]:.2f} | {r[4]:.2f} | {r[5]:+.2f} | [{r[7]:+.2f}, {r[8]:+.2f}] | "
-                           f"{r[10]:.4f}{' *' if r[11] == 'yes' else ''} |")
+                rep.append(f"| {r[1]} | {r[2]} | {r[7]:.2f} | {r[8]:.2f} | {r[6]:+.2f} | [{r[9]:+.2f}, {r[10]:+.2f}] | "
+                           f"{r[12]:.4f}{' *' if r[13] == 'yes' else ''} |")
         rep.append("")
     (OUT / f"bootstrap_report{tag}.md").write_text("\n".join(rep) + "\n")
     print("\n".join(rep))

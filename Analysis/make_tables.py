@@ -6,8 +6,9 @@ No number in the tables is typed by hand. Sources (Paper_Neurocomputing/audit):
   bootstrap_results_clean.csv                hierarchical bootstrap + Holm (families G1, T1, C1, P1, N1)
   per_type_scores_clean.csv                  per-entity-type scores
   Generative/modelsSeeded/{nopenalty,e7}/*_summary.json   JSON validity of the generative runs
-Conventions: UNCLEAR kept (official evaluator); per-system values are the mean over the 3 seeds
-+- sample SD (ddof = 1); differences and CIs come from the bootstrap file.
+Conventions: primary scoring = official PharmaCoNER 3-class (UNCLEAR excluded; variant index 1 in the caches).
+Table 2 is descriptive (mean over seeds +- sample SD, ddof = 1). All other F1 values are seed-pooled micro-F1
+(TP/FP/FN summed over the 3 seeds), the quantity tested by the bootstrap; differences/CIs/p from the bootstrap file.
 """
 import csv
 import glob
@@ -28,9 +29,12 @@ clean = {k.replace("__", "|"): v for k, v in np.load(AUD / "counts_cache_clean.n
 pen = {k.replace("__", "|"): v for k, v in np.load(AUD / "counts_cache.npz").items()}
 
 
-def prf(arr):
-    """arr [seed, variant, type, k, doc] -> per-seed (P, R, F1) in %, UNCLEAR kept, all types."""
-    t = arr[:, 0, 0].sum(-1).astype(float)  # [seed, k]
+V = 1  # 0 = 4-class (UNCLEAR kept), 1 = official 3-class
+
+
+def prf(arr, v=None):
+    """arr [seed, variant, type, k, doc] -> per-seed (P, R, F1) in %, all types."""
+    t = arr[:, V if v is None else v, 0].sum(-1).astype(float)  # [seed, k]
     tp, fp, fn = t[:, 0], t[:, 1], t[:, 2]
     p = np.where(tp + fp > 0, tp / np.maximum(tp + fp, 1), 0) * 100
     r = np.where(tp + fn > 0, tp / np.maximum(tp + fn, 1), 0) * 100
@@ -42,18 +46,20 @@ def ms(x, d=2):
     return f"{np.mean(x):.{d}f} $\\pm$ {np.std(x, ddof=1):.{d}f}"
 
 
-def f1mean(store, name):
-    return float(np.mean(prf(store[name])[2]))
+def f1mean(store, name, v=None):
+    """Seed-pooled micro-F1 (%)."""
+    t = store[name][:, V if v is None else v, 0].sum((0, -1)).astype(float)
+    return float(2 * t[0] / max(2 * t[0] + t[1] + t[2], 1) * 100)
 
 
 boot = {}
-for row in csv.DictReader(open(AUD / "bootstrap_results_clean.csv")):
+for row in csv.DictReader(open(AUD / "bootstrap_results_clean_noUNCLEAR.csv")):
     boot[(row["system_a"], row["system_b"])] = row
 
 
 def delta(a, b, bold_sig=True):
     r = boot[(a, b)]
-    s = f"{float(r['dF1_mean_of_seeds']):+.2f} [{float(r['CI95_low']):+.2f}, {float(r['CI95_high']):+.2f}]"
+    s = f"{float(r['dF1_pooled']):+.2f} [{float(r['CI95_low']):+.2f}, {float(r['CI95_high']):+.2f}]"
     return s + ("$^{*}$" if r["significant"] == "yes" else "")
 
 
@@ -94,7 +100,7 @@ p, r, f = prf(clean["tc|encoder|roberta_bio_clin"])
 rows.append(f"{MNAME['encoder']} (encoder) & Token classification & {ms(p)} & {ms(r)} & {ms(f)} & -- \\\\")
 write("tab_main.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Test-set results without continual pretraining (strict micro-averaged P, R, F1 in \%, mean $\pm$ sample SD over three seeds; clean decoding for all generative systems). Valid JSON: share of the 250 test documents whose output parses as a JSON array. All decoder systems are trained under the same recipe within each paradigm (except a lower generative learning rate for Llama 3).}
+\caption{Test-set results without continual pretraining (official three-class strict micro-averaged P, R, F1 in \%, mean $\pm$ sample SD over three seeds; clean decoding for all generative systems). Valid JSON: share of the 250 test documents whose output parses as a JSON array. All decoder systems are trained under the same recipe within each paradigm (except a lower generative learning rate for Llama 3).}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -136,10 +142,10 @@ for lab, nm in [("base_llama3_2", "Llama 3.2 base start"), ("cont_llama3_fda_e1"
                 ("cont_llama3_1_fda_e1", "Llama 3.1 CPT DailyMed ep 1"), ("cont_llama3_2_cimafda_e1", "Llama 3.2 CPT CIMA+DailyMed ep 1")]:
     pz, cz = cmp_rows[(lab, "penalized")], cmp_rows[(lab, "clean")]
     # columns: system decoding F1 F1noTypeNorm F1allOcc validJSON trunc labelsOK
-    diag.append(f"{nm} & {pz[-3]} $\\rightarrow$ {cz[-3]} & {pz[-2]} $\\rightarrow$ {cz[-2]} & {pz[-1]} $\\rightarrow$ {cz[-1]} & {cz[-4]} \\\\")
+    diag.append(f"{nm} & {pz[-3]} $\\rightarrow$ {cz[-3]} & {pz[-2]} $\\rightarrow$ {cz[-2]} & {pz[-1]} $\\rightarrow$ {cz[-1]} \\\\")
 write("tab_decoding.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Effect of the anti-repetition decoding settings on generative extraction (F1 in \%, mean over three seeds). \emph{Penalized}: the per-family settings used in our earlier runs (repetition penalty 1.01--1.96, no-repeat n-gram size 6, and a penalized retry on invalid JSON). \emph{Clean}: identical adapters and beam settings with these three components removed. CPT columns give the range over the six continually pretrained checkpoints of each family.}
+\caption{Effect of the anti-repetition decoding settings on generative extraction (official three-class F1 in \%, seed-pooled). \emph{Penalized}: the per-family settings used in our earlier runs (repetition penalty 1.01--1.96, no-repeat n-gram size 6, and a penalized retry on invalid JSON). \emph{Clean}: identical adapters and beam settings with these three components removed. CPT columns give the range over the six continually pretrained checkpoints of each family.}
 \label{tab:decoding}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -154,9 +160,9 @@ Backbone & Penalized & Clean & $\Delta$ & Penalized & Clean & $\Delta$ \\
 \end{tabular}
 
 \vspace{2mm}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
-System (penalized $\rightarrow$ clean) & Valid JSON (\%) & Truncated (\%) & Labels spelled correctly (\%) & F1, all-occurrence alignment \\
+System (penalized $\rightarrow$ clean) & Valid JSON (\%) & Truncated (\%) & Labels spelled correctly (\%) \\
 \midrule
 """ + "\n".join(diag) + r"""
 \bottomrule
@@ -181,7 +187,7 @@ for m in MODELS:
     body.append("\\midrule" if m != MODELS[-1] else "")
 write("tab_cpt.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Continual pretraining (CPT) versus the matched no-CPT baseline trained with the same recipe from the same base checkpoint. F1 in \% (mean of three seeds; clean decoding for generation). $\Delta$F1 with 95\% hierarchical bootstrap CI (documents $\times$ seeds, $B=10{,}000$); $^{*}$ significant after Holm correction within each paradigm (24 comparisons each).}
+\caption{Continual pretraining (CPT) versus the matched no-CPT baseline trained with the same recipe from the same base checkpoint. Official three-class F1 in \%, seed-pooled; clean decoding for generation. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI (documents $\times$ seeds, $B=10{,}000$); $^{*}$ Holm-adjusted $p<0.05$ within each paradigm (24 comparisons each).}
 \label{tab:cpt}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -204,17 +210,19 @@ for m in MODELS:
 for m in MODELS:
     ctrl.append(f"{MNAME[m]} & Instruct 6 ep vs.\\ instruct 30 ep & {delta(f'gen|{m}|instruct6', f'gen|{m}|instruct30')} \\\\")
 gap = []
-for (a, b), r in boot.items():
-    if r["family"].startswith("P1") or r["family"].startswith("N1"):
-        def nm(s):
-            par, m, cfg = s.split("|")
-            par = "TC" if par == "tc" else "Gen"
-            cfg = {"baseline": "", "base_control": "", "roberta_bio_clin": ""}.get(cfg, " " + cfg.replace("_e", " ep ").replace("cimafda", "CIMA+DailyMed").replace("cima", "CIMA").replace("fda", "DailyMed"))
-            return f"{par} {MNAME[m]}{cfg}"
-        gap.append(f"{nm(a)} vs.\\ {nm(b)} & {float(r['F1_a']):.2f} & {float(r['F1_b']):.2f} & {delta(a, b)} \\\\")
+FAMS = [("P1", "\\textit{Token classification vs.\\ generative extraction, no CPT (6 comparisons)}"),
+        ("N1", "\\textit{Backbones vs.\\ the prespecified Llama 3.1 8B reference and the encoder (5 comparisons)}")]
+for fam_id, head in FAMS:
+    gap.append(f"\\multicolumn{{4}}{{l}}{{{head}}} \\\\")
+    for (a, b), r in boot.items():
+        if r["family"].startswith(fam_id):
+            def nm(s):
+                par, m, cfg = s.split("|")
+                return f"{'TC' if par == 'tc' else 'Gen'} {MNAME[m]}"
+            gap.append(f"{nm(a)} vs.\\ {nm(b)} & {float(r['F1_a_pooled']):.2f} & {float(r['F1_b_pooled']):.2f} & {delta(a, b)} \\\\")
 write("tab_controls.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Control comparisons for generative extraction (clean decoding). $\Delta$F1 in percentage points with 95\% hierarchical bootstrap CI; $^{*}$ significant after Holm correction within the family.}
+\caption{Control comparisons for generative extraction (clean decoding, official three-class scoring). $\Delta$F1 (seed-pooled) in percentage points with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within the family of 8 comparisons.}
 \label{tab:controls}
 \footnotesize
 \begin{tabular}{llc}
@@ -228,7 +236,7 @@ Backbone & Comparison & $\Delta$F1 [95\% CI] \\
 """)
 write("tab_gap.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Paradigm and backbone comparisons (F1 in \%, mean of three seeds; clean decoding). For the Llama families each paradigm is represented by its best continually pretrained configuration; the corresponding no-CPT gaps are in Table~\ref{tab:main}. $\Delta$F1 with 95\% hierarchical bootstrap CI; $^{*}$ significant after Holm correction within the family.}
+\caption{Prespecified paradigm and backbone comparisons, all without continual pretraining (official three-class F1 in \%, seed-pooled; clean decoding). $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each family.}
 \label{tab:gap}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -243,37 +251,83 @@ Comparison (A vs.\ B) & F1 A & F1 B & $\Delta$F1 [95\% CI] \\
 """)
 
 # ---------------------------------------------------------------- Table: per entity type
-pt = {}
-for r in csv.DictReader(open(AUD / "per_type_scores_clean.csv")):
-    pt[(r["system"], r["type"])] = r
-TYPES = ["NORMALIZABLES", "PROTEINAS", "UNCLEAR", "NO_NORMALIZABLES"]
+TIDX = {"NORMALIZABLES": 1, "NO_NORMALIZABLES": 2, "PROTEINAS": 3, "UNCLEAR": 4}  # type axis of the caches
+TYPES = ["NORMALIZABLES", "PROTEINAS", "NO_NORMALIZABLES", "UNCLEAR"]
+
+
+def type_f1(name, t):
+    x = clean[name][:, 0, TIDX[t]].sum((0, -1)).astype(float)  # pooled over seeds and documents
+    return 2 * x[0] / max(2 * x[0] + x[1] + x[2], 1) * 100
+
+
+def gold(name, t):
+    x = clean[name][0, 0, TIDX[t]].sum(-1)
+    return int(x[0] + x[2])
+
+
 sel = [("tc|encoder|roberta_bio_clin", "Encoder RoBERTa-bio-clin-es (TC)"), ("tc|salamandra_7b|baseline", "Salamandra 7B (TC)"),
        ("tc|qwen3_8b|baseline", "Qwen3 8B (TC)"), ("tc|llama3_1|baseline", "Llama 3.1 8B (TC)"),
        ("gen|llama3_1|base_control", "Llama 3.1 8B (Gen)"), ("gen|qwen3_8b|base_control", "Qwen3 8B (Gen)"),
        ("gen|llama3_2|base_control", "Llama 3.2 3B (Gen)")]
-body = [f"{lab} & " + " & ".join(f"{float(pt[(s, t)]['F1']):.1f}" for t in TYPES) + " \\\\" for s, lab in sel]
-gold = " & ".join(pt[(sel[0][0], t)]["gold_count"] for t in TYPES)
+body = [f"{lab} & " + " & ".join(f"{type_f1(s, t):.1f}" for t in TYPES) + " \\\\" for s, lab in sel]
+g_gen = " & ".join(str(gold("gen|llama3_1|base_control", t)) for t in TYPES)
+g_tc = " & ".join(str(gold("tc|llama3_1|baseline", t)) for t in TYPES)
 write("tab_types.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Per-entity-type F1 (\%) on the test set, seed-pooled (clean decoding for generative systems).}
+\caption{Per-entity-type F1 (\%) on the test set, seed-pooled (clean decoding for generative systems). UNCLEAR is not part of the official scoring and is shown for completeness. The token-classification gold lacks 42 entities lost in the sentence-level conversion (Section~\ref{subsec:data}).}
 \label{tab:types}
 \footnotesize
 \begin{tabular}{lcccc}
 \toprule
-System & NORMALIZABLES & PROTEINAS & UNCLEAR & NO\_NORMALIZABLES \\
+System & NORMALIZABLES & PROTEINAS & NO\_NORMALIZABLES & UNCLEAR \\
 \midrule
 """ + "\n".join(body) + r"""
 \midrule
-Gold test entities & """ + gold + r""" \\
+Gold entities, document level (generative) & """ + g_gen + r""" \\
+Gold entities, sentence level (token classification) & """ + g_tc + r""" \\
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+# ---------------------------------------------------------------- Appendix: 4-class scoring + TC gold sensitivity
+MISSING = sum(gold("gen|llama3_1|base_control", t) - gold("tc|llama3_1|baseline", t) for t in TYPES)
+rows = []
+for n, lab in [("tc|llama2|baseline", "Llama 2 7B (TC)"), ("tc|llama3|baseline", "Llama 3 8B (TC)"),
+               ("tc|llama3_1|baseline", "Llama 3.1 8B (TC)"), ("tc|llama3_2|baseline", "Llama 3.2 3B (TC)"),
+               ("tc|qwen3_8b|baseline", "Qwen3 8B (TC)"), ("tc|salamandra_7b|baseline", "Salamandra 7B (TC)"),
+               ("tc|encoder|roberta_bio_clin", "RoBERTa-bio-clin-es (TC)"),
+               ("gen|llama3|base_control", "Llama 3 8B (Gen)"), ("gen|llama3_1|base_control", "Llama 3.1 8B (Gen)"),
+               ("gen|llama3_2|base_control", "Llama 3.2 3B (Gen)"), ("gen|qwen3_8b|base_control", "Qwen3 8B (Gen)")]:
+    f3, f4 = f1mean(clean, n, 1), f1mean(clean, n, 0)
+    if n.startswith("tc"):
+        t = clean[n][:, 1, 0].sum((0, -1)).astype(float)
+        fn = t[2] + 3 * (MISSING - 0)  # the 42 lost entities (none is UNCLEAR) counted as misses in each of 3 seeds
+        sens = f"{2 * t[0] / (2 * t[0] + t[1] + fn) * 100:.2f}"
+    else:
+        sens = "--"
+    rows.append(f"{lab} & {f3:.2f} & {sens} & {f4:.2f} \\\\")
+write("tab_scoring.tex", r"""\begin{table}[!htbp]
+\centering
+\caption{Sensitivity of the main results to the scoring definition (seed-pooled F1, \%, no continual pretraining, clean decoding). \emph{Official}: three-class PharmaCoNER scoring used throughout the paper. \emph{Common gold}: token classifiers rescored with the """ + str(MISSING) + r""" entities missing from their sentence-level gold counted as false negatives, i.e.\ against the same entity set as the generative systems. \emph{4-class}: UNCLEAR also scored.}
+\label{tab:scoring}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+System & Official (3-class) & Common gold & 4-class \\
+\midrule
+""" + "\n".join(rows) + r"""
 \bottomrule
 \end{tabular}
 \end{table}
 """)
 
 # ---------------------------------------------------------------- key numbers for the text (checked by hand against prose)
-keys = {}
+keys = {"MISSING_TC_GOLD": MISSING}
 for n in clean:
     keys[n] = round(f1mean(clean, n), 2)
+for n in pen:
+    keys["PEN " + n] = round(f1mean(pen, n), 2)
 json.dump(keys, open(OUT / "f1_clean_means.json", "w"), indent=1, sort_keys=True)
 print("wrote f1_clean_means.json")
 
