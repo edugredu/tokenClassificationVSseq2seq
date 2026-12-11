@@ -1,0 +1,9 @@
+model,reference,F1_uniform,F1_reference,dF1_pooled,CI95_low,CI95_high,p_boot,valid_json_uniform,p_holm,significant
+llama2,clean_tuned,6.31,9.35,-3.04,-11.75,5.85,0.4957,12.1,1.0,no
+llama2,penalized,6.31,2.72,3.59,-2.17,10.23,0.2657,12.1,1.0,no
+llama3,clean_tuned,68.09,67.37,0.71,-1.07,2.59,0.4285,97.5,1.0,no
+llama3,penalized,68.09,34.43,33.65,27.65,39.67,0.0001,97.5,0.0008,yes
+llama3_1,clean_tuned,69.06,70.2,-1.14,-4.4,1.96,0.4235,96.8,1.0,no
+llama3_1,penalized,69.06,42.71,26.34,20.6,32.18,0.0001,96.8,0.0008,yes
+llama3_2,clean_tuned,64.46,65.23,-0.77,-2.23,0.65,0.2517,98.1,1.0,no
+llama3_2,penalized,64.46,47.36,17.09,12.19,22.51,0.0001,98.1,0.0008,yes

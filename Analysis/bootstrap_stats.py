@@ -105,9 +105,12 @@ def main():
     ap.add_argument("--drop_unclear", action="store_true")
     ap.add_argument("--decoding", choices=["penalized", "clean"], default="penalized",
                     help="generative outputs: published penalized decoding, or E5/E6 clean decoding (modelsSeeded/nopenalty)")
+    ap.add_argument("--common_gold", action="store_true",
+                    help="count the entities missing from the sentence-level TC gold as TC false negatives (same gold as generation)")
     ap.add_argument("--rebuild", action="store_true", help="re-read all .ann files instead of the counts cache")
     args = ap.parse_args()
-    tag = ("_clean" if args.decoding == "clean" else "") + ("_noUNCLEAR" if args.drop_unclear else "")
+    tag = ("_clean" if args.decoding == "clean" else "") + ("_noUNCLEAR" if args.drop_unclear else "") + \
+          ("_commongold" if args.common_gold else "")
     rng = np.random.default_rng(20261203)
 
     systems = {}
@@ -152,6 +155,17 @@ def main():
             add(f"gen|{nb}|base_control", "gen", [(G / f"e7/outputPrompts/final_predictions_e7_{nb}_s{s}_brat_gold",
                                                    G / f"e7/outputPrompts/final_predictions_e7_{nb}_s{s}_brat_fixed") for s in SEEDS])
     np.savez_compressed(cache_file, **{k.replace("|", "__"): v[1] for k, v in systems.items()})
+    if args.common_gold:  # per-document, per-type gold entities present in the document-level gold but not in the TC gold
+        ref_gen = systems["gen|llama3_1|base_control"][1][0]   # [variant, type, k, doc], seed 0 (gold is seed-independent)
+        ref_tc = systems["tc|llama3_1|baseline"][1][0]
+        missing = (ref_gen[:, :, 0] + ref_gen[:, :, 2]) - (ref_tc[:, :, 0] + ref_tc[:, :, 2])  # [variant, type, doc]
+        assert missing.min() >= 0, "TC gold is not a subset of the generative gold"
+        for k, (par, a) in list(systems.items()):
+            if par == "tc":
+                a = a.copy()
+                a[:, :, :, 2, :] += missing[None]
+                systems[k] = (par, a)
+        print("common gold: added", int(missing[0, 0].sum()), "TC false negatives per seed", flush=True)
     v = 1 if args.drop_unclear else 0
     systems = {k: (par, a[:, v]) for k, (par, a) in systems.items()}  # -> [seed, type, k, doc]
 

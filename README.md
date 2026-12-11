@@ -42,6 +42,7 @@ Generative/
     instruction_train_continued_models.sh# Continually pretrained checkpoints (30 epochs)
     infer_nopenalty.sh, infer_nopenalty_all.sh  # Clean decoding (no penalties, no retry) on the same adapters
     e7_new_backbones.sh                  # Qwen3 8B and Salamandra 7B (token classification + generative)
+    infer_uniform.sh                     # Base-start Llama adapters with fixed untuned clean decoding
   run*.sh, lengthAnalysis.py, prompts.ipynb    # original scripts
 
 Analysis/
@@ -49,6 +50,8 @@ Analysis/
   autofix_ablation.py                # Contribution of each generative post-processing step
   nopenalty_compare.py               # Penalized vs clean decoding diagnostics
   corpus_tokens.py                   # Continual pretraining token budget
+  decoding_bootstrap.py              # Paired bootstrap: clean vs penalized decoding
+  uniform_compare.py                 # Untuned clean decoding vs tuned clean and penalized
   make_tables.py                     # Generates every results table of the paper
   export_predictions.py              # Builds the Predictions/ folder
   results/                           # Bootstrap results, per-type scores and diagnostics (CSV / Markdown)
@@ -59,6 +62,7 @@ Predictions/                         # Test-set predictions of every system and 
   token_classification/              # <system>_s<seed>.tsv.gz
   generative_clean/                  # scored predictions + raw model outputs (*.raw.jsonl.gz)
   generative_penalized/              # same adapters, original penalized decoding
+  generative_clean_untuned/          # base-start Llama adapters, fixed untuned clean decoding (robustness check)
 ```
 
 ## Reproducing the analysis
