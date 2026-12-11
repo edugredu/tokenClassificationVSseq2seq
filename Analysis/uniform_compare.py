@@ -16,7 +16,7 @@ from bootstrap_stats import read_ann, f1, holm
 OUT = Path(__file__).resolve().parent
 U = Path("/home/gplsi/egrande/Medicamentos/Generative/modelsSeeded/uniform")
 MODELS = ["llama2", "llama3", "llama3_1", "llama3_2"]
-SEEDS = ["42", "1234", "2025"]
+SEEDS = ["1234", "2025", "42"]  # same order as the count caches, so adapters can be paired
 B = 10000
 
 
@@ -33,7 +33,8 @@ def counts(gold_dir, pred_dir):
 def main():
     rng = np.random.default_rng(20261211)
     W = rng.multinomial(250, np.full(250, 1 / 250), size=B).astype(np.float64)
-    S = {k: rng.integers(0, 3, size=(B, 3)) for k in "ab"}
+    S0 = rng.integers(0, 3, size=(B, 3))
+    S = {"a": S0, "b": S0, "c": rng.integers(0, 3, size=(B, 3))}  # a/b paired (same adapters); c independent
 
     def boot(a, arm):
         T = np.einsum("bd,skd->bsk", W, a.astype(np.float64))
@@ -50,11 +51,21 @@ def main():
         valid = np.mean([np.mean([json_ok for json_ok in valid_json(U / f"final_predictions_base_{m}_s{s}.jsonl")]) for s in SEEDS]) * 100
         for ref_name, ref in (("clean_tuned", tuned), ("penalized", pen)):
             r = ref[f"gen|{m}|base_control"]
-            d = boot(uni, "a") - boot(r, "b")
+            d = boot(uni, "a") - boot(r, "b")  # same base-start adapters in both arms: paired
             p = min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()) + 1 / B)
             rows.append([m, ref_name, round(pooled(uni), 2), round(pooled(r), 2), round(pooled(uni) - pooled(r), 2),
                          round(float(np.percentile(d, 2.5)), 2), round(float(np.percentile(d, 97.5)), 2), p, round(valid, 1)])
             ps.append(p)
+        if m == "llama3_1":
+            uni31 = uni
+    # Qwen3 vs Llama 3.1 in generation with IDENTICAL (fixed, untuned) decoding: different models, independent seeds
+    q = tuned["gen|qwen3_8b|base_control"]
+    d = boot(q, "c") - boot(uni31, "a")
+    p = min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()) + 1 / B)
+    rows.append(["qwen3_vs_llama3_1", "llama3_1_untuned", round(pooled(q), 2), round(pooled(uni31), 2),
+                 round(pooled(q) - pooled(uni31), 2), round(float(np.percentile(d, 2.5)), 2),
+                 round(float(np.percentile(d, 97.5)), 2), p, ""])
+    ps.append(p)
     for r, a in zip(rows, holm(np.array(ps))):
         r += [round(float(a), 4), "yes" if a < 0.05 else "no"]
     with open(OUT / "uniform_compare.csv", "w", newline="") as f:

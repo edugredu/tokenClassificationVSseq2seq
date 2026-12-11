@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Paired bootstrap for the decoding contrast (clean vs penalized) on identical adapters.
 
-Same algorithm as bootstrap_stats.py: each replicate resamples the 250 test documents (shared) and, independently
-for each arm, the 3 seeds; statistic = difference in seed-pooled micro-F1. Two-sided p = min(1, 2*min(P(d<=0),
+Each replicate resamples the 250 test documents (shared by both arms) and the 3 seeds. Because both arms decode
+the SAME trained adapters, the seed (adapter) index is resampled jointly: the same adapters enter both arms; statistic = difference in seed-pooled micro-F1. Two-sided p = min(1, 2*min(P(d<=0),
 P(d>=0)) + 1/B); Holm within the family. Family (prespecified): for each Llama backbone, the base-start control and
 the six continually pretrained checkpoints (4 x 7 = 28 comparisons). Official 3-class scoring by default.
 
@@ -43,7 +43,8 @@ def main():
     pen, clean = load("counts_cache.npz"), load("counts_cache_clean.npz")
     n_docs = 250
     W = rng.multinomial(n_docs, np.full(n_docs, 1 / n_docs), size=args.B).astype(np.float64)
-    S = {arm: rng.integers(0, 3, size=(args.B, 3)) for arm in ("a", "b")}
+    S0 = rng.integers(0, 3, size=(args.B, 3))
+    S = {"a": S0, "b": S0}  # paired adapters (both caches store seeds in the order 1234, 2025, 42)
 
     def boot(a, arm):
         T = np.einsum("bd,skd->bsk", W, a.astype(np.float64))

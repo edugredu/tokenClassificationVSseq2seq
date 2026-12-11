@@ -1,0 +1,186 @@
+{
+ "decomposition": {
+  "base_llama3|penalized": {
+   "F1_raw": 0.0,
+   "F1_+type": 0.03,
+   "F1_+offset": 15.13,
+   "F1_+type+offset": 34.43,
+   "F1_offset=all": 38.14,
+   "valid_json": 71.9,
+   "truncated": 20.7,
+   "labels_ok": 40.3,
+   "failed_docs": 211,
+   "median_gold_failed": 15,
+   "median_gold_ok": 2
+  },
+  "base_llama3|clean": {
+   "F1_raw": 0.16,
+   "F1_+type": 0.16,
+   "F1_+offset": 67.37,
+   "F1_+type+offset": 67.37,
+   "F1_offset=all": 75.18,
+   "valid_json": 94.9,
+   "truncated": 4.8,
+   "labels_ok": 99.8,
+   "failed_docs": 38,
+   "median_gold_failed": 12.0,
+   "median_gold_ok": 4.0
+  },
+  "base_llama3_1|penalized": {
+   "F1_raw": 0.03,
+   "F1_+type": 0.1,
+   "F1_+offset": 18.26,
+   "F1_+type+offset": 42.71,
+   "F1_offset=all": 47.89,
+   "valid_json": 80.1,
+   "truncated": 15.1,
+   "labels_ok": 35.7,
+   "failed_docs": 149,
+   "median_gold_failed": 18,
+   "median_gold_ok": 3
+  },
+  "base_llama3_1|clean": {
+   "F1_raw": 0.21,
+   "F1_+type": 0.21,
+   "F1_+offset": 70.2,
+   "F1_+type+offset": 70.2,
+   "F1_offset=all": 77.79,
+   "valid_json": 97.1,
+   "truncated": 2.9,
+   "labels_ok": 100.0,
+   "failed_docs": 22,
+   "median_gold_failed": 27.0,
+   "median_gold_ok": 4.0
+  },
+  "base_llama3_2|penalized": {
+   "F1_raw": 0.03,
+   "F1_+type": 0.07,
+   "F1_+offset": 18.17,
+   "F1_+type+offset": 47.36,
+   "F1_offset=all": 54.21,
+   "valid_json": 85.1,
+   "truncated": 8.0,
+   "labels_ok": 33.8,
+   "failed_docs": 112,
+   "median_gold_failed": 16.0,
+   "median_gold_ok": 3.0
+  },
+  "base_llama3_2|clean": {
+   "F1_raw": 0.23,
+   "F1_+type": 0.23,
+   "F1_+offset": 65.23,
+   "F1_+type+offset": 65.23,
+   "F1_offset=all": 73.32,
+   "valid_json": 98.3,
+   "truncated": 1.5,
+   "labels_ok": 99.2,
+   "failed_docs": 13,
+   "median_gold_failed": 27,
+   "median_gold_ok": 4
+  },
+  "cont_llama3_fda_e1|penalized": {
+   "F1_raw": 0.15,
+   "F1_+type": 0.3,
+   "F1_+offset": 20.65,
+   "F1_+type+offset": 47.19,
+   "F1_offset=all": 53.87,
+   "valid_json": 85.1,
+   "truncated": 6.8,
+   "labels_ok": 34.5,
+   "failed_docs": 112,
+   "median_gold_failed": 16.0,
+   "median_gold_ok": 3.0
+  },
+  "cont_llama3_fda_e1|clean": {
+   "F1_raw": 0.06,
+   "F1_+type": 0.06,
+   "F1_+offset": 64.44,
+   "F1_+type+offset": 64.41,
+   "F1_offset=all": 71.56,
+   "valid_json": 93.7,
+   "truncated": 6.0,
+   "labels_ok": 99.8,
+   "failed_docs": 47,
+   "median_gold_failed": 11,
+   "median_gold_ok": 4
+  },
+  "cont_llama3_1_fda_e1|penalized": {
+   "F1_raw": 0.14,
+   "F1_+type": 0.27,
+   "F1_+offset": 22.71,
+   "F1_+type+offset": 50.61,
+   "F1_offset=all": 56.85,
+   "valid_json": 87.9,
+   "truncated": 4.0,
+   "labels_ok": 32.8,
+   "failed_docs": 91,
+   "median_gold_failed": 18,
+   "median_gold_ok": 3
+  },
+  "cont_llama3_1_fda_e1|clean": {
+   "F1_raw": 0.21,
+   "F1_+type": 0.21,
+   "F1_+offset": 67.06,
+   "F1_+type+offset": 67.06,
+   "F1_offset=all": 74.38,
+   "valid_json": 97.3,
+   "truncated": 2.7,
+   "labels_ok": 98.9,
+   "failed_docs": 20,
+   "median_gold_failed": 14.0,
+   "median_gold_ok": 4.0
+  },
+  "cont_llama3_2_cimafda_e1|penalized": {
+   "F1_raw": 0.0,
+   "F1_+type": 0.02,
+   "F1_+offset": 17.51,
+   "F1_+type+offset": 51.23,
+   "F1_offset=all": 58.74,
+   "valid_json": 89.9,
+   "truncated": 2.0,
+   "labels_ok": 30.2,
+   "failed_docs": 76,
+   "median_gold_failed": 15.5,
+   "median_gold_ok": 3.0
+  },
+  "cont_llama3_2_cimafda_e1|clean": {
+   "F1_raw": 0.06,
+   "F1_+type": 0.06,
+   "F1_+offset": 64.81,
+   "F1_+type+offset": 64.81,
+   "F1_offset=all": 72.89,
+   "valid_json": 98.4,
+   "truncated": 1.5,
+   "labels_ok": 99.8,
+   "failed_docs": 12,
+   "median_gold_failed": 27.0,
+   "median_gold_ok": 4.0
+  }
+ },
+ "penalized_cpt_vs_base": {
+  "llama3|fda_e1": {
+   "valid_base": 71.9,
+   "valid_cpt": 85.1,
+   "joint_docs": 504,
+   "F1_base_joint": 65.84,
+   "F1_cpt_joint": 66.7,
+   "delta_joint": 0.86
+  },
+  "llama3_1|fda_e1": {
+   "valid_base": 80.1,
+   "valid_cpt": 87.9,
+   "joint_docs": 566,
+   "F1_base_joint": 67.79,
+   "F1_cpt_joint": 66.49,
+   "delta_joint": -1.3
+  },
+  "llama3_2|cimafda_e1": {
+   "valid_base": 85.1,
+   "valid_cpt": 89.9,
+   "joint_docs": 603,
+   "F1_base_joint": 63.95,
+   "F1_cpt_joint": 62.67,
+   "delta_joint": -1.29
+  }
+ }
+}

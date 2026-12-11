@@ -21,6 +21,7 @@ ROOT = Path("/home/gplsi/egrande/Medicamentos")
 AUD = ROOT / "Paper_Neurocomputing/audit"
 OUT = Path(__file__).resolve().parent
 MODELS = ["llama2", "llama3", "llama3_1", "llama3_2"]
+CFGS_ALL = ["base_control"] + [f"{c}_{e}" for c in ("cima", "fda", "cimafda") for e in ("e1", "e2")]
 MNAME = {"llama2": "Llama 2 7B", "llama3": "Llama 3 8B", "llama3_1": "Llama 3.1 8B", "llama3_2": "Llama 3.2 3B",
          "qwen3_8b": "Qwen3 8B", "salamandra_7b": "Salamandra 7B", "encoder": "RoBERTa-bio-clin-es"}
 CNAME = {"cima": "CIMA (es)", "fda": "DailyMed (en)", "cimafda": "CIMA+DailyMed"}
@@ -112,6 +113,7 @@ write("tab_main.tex", r"""\begin{table}[!htbp]
 \begin{tabular}{llcccc}
 \toprule
 Backbone & Paradigm & Precision & Recall & F1 & Valid JSON (\%) \\
+ & & \multicolumn{3}{c}{mean $\pm$ SD over three seeds} & \\
 \midrule
 """ + "\n".join(rows) + r"""
 \bottomrule
@@ -152,7 +154,7 @@ for lab, nm in [("base_llama3_2", "Llama 3.2 base start"), ("cont_llama3_fda_e1"
     diag.append(f"{nm} & {pz[-3]} $\\rightarrow$ {cz[-3]} & {pz[-2]} $\\rightarrow$ {cz[-2]} & {pz[-1]} $\\rightarrow$ {cz[-1]} \\\\")
 write("tab_decoding.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Effect of the anti-repetition decoding settings on generative extraction (official three-class F1 in \%, seed-pooled). \emph{Penalized}: the per-backbone settings of the preliminary configuration (repetition penalty 1.01--1.96, no-repeat n-gram size 6, and a penalized retry on invalid JSON). \emph{Clean}: identical adapters and beam settings with these three components removed. $\Delta$ = clean $-$ penalized with unadjusted 95\% paired bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ in the family of 28 comparisons (base start and six CPT checkpoints per backbone). CPT columns give the range over the six continually pretrained checkpoints of each backbone and, in brackets, how many differences are Holm-significant.}
+\caption{Effect of the anti-repetition decoding settings on generative extraction (official three-class F1 in \%, seed-pooled). \emph{Penalized}: the per-backbone settings of the preliminary configuration (repetition penalty 1.01--1.96, no-repeat n-gram size 6, and a penalized retry on invalid JSON). \emph{Clean}: identical adapters and beam settings with these three components removed. $\Delta$ = clean $-$ penalized with unadjusted 95\% paired bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ in the family of 28 comparisons (base start and six CPT checkpoints per backbone); documents and adapters are resampled jointly for both arms. A CI that excludes zero does not by itself imply Holm-adjusted significance. CPT columns give the range over the six continually pretrained checkpoints of each backbone and, in brackets, how many differences are Holm-significant.}
 \label{tab:decoding}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -194,7 +196,7 @@ for m in MODELS:
     body.append("\\midrule" if m != MODELS[-1] else "")
 write("tab_cpt.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Continual pretraining (CPT) versus the matched no-CPT baseline trained with the same recipe from the same base checkpoint. Official three-class F1 in \%, seed-pooled; clean decoding for generation. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI (documents $\times$ seeds, $B=10{,}000$); $^{*}$ Holm-adjusted $p<0.05$ within each paradigm (24 comparisons each).}
+\caption{Continual pretraining (CPT) versus the matched no-CPT baseline trained with the same recipe from the same base checkpoint. Official three-class F1 in \%, seed-pooled; clean decoding for generation. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI (documents $\times$ seeds, $B=10{,}000$); $^{*}$ Holm-adjusted $p<0.05$ within each paradigm (24 comparisons each). Differences are computed from unrounded values; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
 \label{tab:cpt}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -202,7 +204,7 @@ write("tab_cpt.tex", r"""\begin{table}[!htbp]
 \toprule
  & & & \multicolumn{2}{c}{Token classification} & \multicolumn{2}{c}{Generative extraction} \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Backbone & CPT corpus & Ep. & F1 & $\Delta$F1 [95\% CI] & F1 & $\Delta$F1 [95\% CI] \\
+Backbone & CPT corpus & Ep. & F1 (pooled) & $\Delta$F1 [95\% CI] & F1 (pooled) & $\Delta$F1 [95\% CI] \\
 \midrule
 """ + "\n".join(body) + r"""
 \bottomrule
@@ -217,7 +219,7 @@ for m in MODELS:
 for m in MODELS:
     ctrl.append(f"{MNAME[m]} & Instruct 6 ep vs.\\ instruct 30 ep & {delta(f'gen|{m}|instruct6', f'gen|{m}|instruct30')} \\\\")
 gap = []
-FAMS = [("P1", "\\textit{Token classification vs.\\ generative extraction, no CPT (6 comparisons)}"),
+FAMS = [("P1", "\\textit{Token-classification vs.\\ generative pipeline, no CPT (6 comparisons)}"),
         ("N1", "\\textit{Backbones vs.\\ the prespecified Llama 3.1 8B reference and the encoder (5 comparisons)}")]
 for fam_id, head in FAMS:
     gap.append(f"\\multicolumn{{4}}{{l}}{{{head}}} \\\\")
@@ -226,10 +228,16 @@ for fam_id, head in FAMS:
             def nm(s):
                 par, m, cfg = s.split("|")
                 return f"{'TC' if par == 'tc' else 'Gen'} {MNAME[m]}"
+            if (a, b) == ("gen|qwen3_8b|base_control", "gen|llama3_1|base_control"):
+                u = {x["model"]: x for x in csv.DictReader(open(AUD / "uniform_compare.csv"))}["qwen3_vs_llama3_1"]
+                st_ = "$^{*}$" if u["significant"] == "yes" else ""
+                gap.append(f"Gen Qwen3 8B vs.\\ Gen Llama 3.1 8B$^{{\\dagger}}$ & {float(u['F1_uniform']):.2f} & {float(u['F1_reference']):.2f} & "
+                           f"{float(u['dF1_pooled']):+.2f} [{float(u['CI95_low']):+.2f}, {float(u['CI95_high']):+.2f}]{st_} \\\\")
+                continue
             gap.append(f"{nm(a)} vs.\\ {nm(b)} & {float(r['F1_a_pooled']):.2f} & {float(r['F1_b_pooled']):.2f} & {delta(a, b, boot_cg)} \\\\")
 write("tab_controls.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Control comparisons for generative extraction (clean decoding, official three-class scoring). $\Delta$F1 (seed-pooled) in percentage points with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within the family of 8 comparisons.}
+\caption{Control comparisons for generative extraction (clean decoding, official three-class scoring). $\Delta$F1 (seed-pooled) in percentage points with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within the family of 8 comparisons; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
 \label{tab:controls}
 \footnotesize
 \begin{tabular}{llc}
@@ -243,13 +251,13 @@ Backbone & Comparison & $\Delta$F1 [95\% CI] \\
 """)
 write("tab_gap.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Prespecified paradigm and backbone comparisons, all without continual pretraining (three-class F1 in \%, seed-pooled; clean decoding). Token classifiers are scored on the document-level gold shared with the generative systems (common gold: the 42 entities missing from their sentence-level gold count as false negatives); official-gold values are in Tables~\ref{tab:main} and~\ref{tab:scoring} and give the same significance decisions. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each family.}
+\caption{Prespecified comparisons between pipelines and between backbones, all without continual pretraining (three-class F1 in \%, seed-pooled; clean decoding). All systems are scored on the document-level gold: the 42 entities missing from the token classifiers' sentence-level gold count as their false negatives. Sentence-level values are in Tables~\ref{tab:main} and~\ref{tab:scoring} and give the same significance decisions. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each family. $^{\dagger}$Both systems decoded with the same fixed, untuned clean configuration (Section~\ref{subsec:res_decoding}); tested in the decoding-robustness family. Differences are computed from unrounded values; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
 \label{tab:gap}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccc}
 \toprule
-Comparison (A vs.\ B) & F1 A & F1 B & $\Delta$F1 [95\% CI] \\
+Comparison (A vs.\ B) & F1 A (pooled) & F1 B (pooled) & $\Delta$F1 [95\% CI] \\
 \midrule
 """ + "\n".join(gap) + r"""
 \bottomrule
@@ -316,12 +324,78 @@ for n, lab in [("tc|llama2|baseline", "Llama 2 7B (TC)"), ("tc|llama3|baseline",
     rows.append(f"{lab} & {f3:.2f} & {sens} & {f4:.2f} \\\\")
 write("tab_scoring.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Sensitivity of the main results to the scoring definition (seed-pooled F1, \%, no continual pretraining, clean decoding). \emph{Official}: three-class PharmaCoNER scoring used throughout the paper. \emph{Common gold}: token classifiers rescored with the """ + str(MISSING) + r""" entities missing from their sentence-level gold counted as false negatives, i.e.\ against the same entity set as the generative systems. \emph{4-class}: UNCLEAR also scored. Bootstrap tests were recomputed under the common gold and the 4-class scoring; their significance decisions are reported in Section~\ref{subsec:stats} and Table~\ref{tab:gap}.}
+\caption{Sensitivity of the main results to the scoring definition (seed-pooled F1, \%, no continual pretraining, clean decoding). Three-class scoring is the official PharmaCoNER definition used throughout the paper. \emph{Sentence-level gold}: the gold used to train and score the token classifiers. \emph{Document-level gold}: the official test annotations, also used for the generative systems; token classifiers are rescored with the """ + str(MISSING) + r""" entities missing from their sentence-level gold counted as false negatives, i.e.\ against the same entity set as the generative systems. \emph{4-class}: UNCLEAR also scored. Bootstrap tests were recomputed under the document-level gold and the 4-class scoring; their significance decisions are reported in Section~\ref{subsec:stats} and Table~\ref{tab:gap}.}
 \label{tab:scoring}
 \footnotesize
 \begin{tabular}{lccc}
 \toprule
-System & Official (3-class) & Common gold & 4-class \\
+System & \makecell{Sentence-level gold\\(3-class)} & \makecell{Document-level gold\\(3-class)} & \makecell{Sentence-level gold\\(4-class)} \\
+\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+# ---------------------------------------------------------------- Appendix: generative diagnostics
+dg = json.load(open(AUD / "generative_diagnostics.json"))
+LAB = {"base_llama3": "Llama 3 8B, base start", "base_llama3_1": "Llama 3.1 8B, base start", "base_llama3_2": "Llama 3.2 3B, base start",
+       "cont_llama3_fda_e1": "Llama 3 8B, CPT DailyMed ep 1", "cont_llama3_1_fda_e1": "Llama 3.1 8B, CPT DailyMed ep 1",
+       "cont_llama3_2_cimafda_e1": "Llama 3.2 3B, CPT CIMA+DailyMed ep 1"}
+rows = []
+for k, lab in LAB.items():
+    for dmode in ("penalized", "clean"):
+        d = dg["decomposition"][f"{k}|{dmode}"]
+        fails = 100 - d["valid_json"]
+        trunc_share = f"{100 * d['truncated'] / fails:.0f}" if fails > 0 else "--"
+        rows.append(f"{lab if dmode == 'penalized' else ''} & {dmode} & {d['F1_raw']:.2f} & {d['F1_+offset']:.2f} & {d['F1_+type+offset']:.2f} & "
+                    f"{d['F1_offset=all']:.2f} & {d['valid_json']:.1f} & {trunc_share} & {d['median_gold_failed']:.0f} / {d['median_gold_ok']:.0f} \\\\")
+    rows.append("\\addlinespace")
+jr = [f"{MNAME[m]}, CPT {CNAME[c.split('_e')[0]]} ep {c[-1]} & {v['valid_base']:.1f} & {v['valid_cpt']:.1f} & {v['joint_docs']} & "
+      f"{v['F1_base_joint']:.2f} & {v['F1_cpt_joint']:.2f} & {v['delta_joint']:+.2f} \\\\"
+      for mc, v in dg["penalized_cpt_vs_base"].items() for m, c in [mc.split("|")]]
+write("tab_diagnostics.tex", r"""\begin{table}[!htbp]
+\centering
+\caption{Diagnostics of generative outputs (official three-class F1 in \%, seed-pooled). \emph{Generated offsets}: entities scored with the offsets and labels written by the model. \emph{Alignment only}: offsets replaced by the first occurrence of the mention string, labels as generated. \emph{Scored pipeline}: alignment plus label normalization (the configuration used throughout the paper). \emph{All occurrences}: every occurrence of the mention string annotated. Truncated: share of documents without valid JSON whose output has no closing bracket. Gold entities: median number of gold entities in documents without / with valid JSON.}
+\label{tab:diagnostics}
+\footnotesize
+\begin{tabular}{llccccccc}
+\toprule
+System & Decoding & \makecell{Generated\\offsets} & \makecell{Alignment\\only} & \makecell{Scored\\pipeline} & \makecell{All\\occurrences} & \makecell{Valid\\JSON (\%)} & \makecell{Truncated\\(\% of failures)} & \makecell{Gold entities\\failed / valid} \\
+\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\begin{tabular}{lcccccc}
+\toprule
+Penalized decoding & \makecell{Valid JSON,\\base start (\%)} & \makecell{Valid JSON,\\CPT (\%)} & \makecell{Documents\\valid in both} & \makecell{F1 base start,\\joint documents} & \makecell{F1 CPT,\\joint documents} & $\Delta$ \\
+\midrule
+""" + "\n".join(jr) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+# ---------------------------------------------------------------- Appendix: all decoding contrasts
+rows = []
+for m in MODELS:
+    for c in CFGS_ALL:
+        r = dec[f"gen|{m}|{c}"]
+        lab = "base start" if c == "base_control" else f"CPT {CNAME[c.split('_e')[0]]} ep {c[-1]}"
+        star = "$^{*}$" if r["significant"] == "yes" else ""
+        rows.append(f"{MNAME[m] if c == 'base_control' else ''} & {lab} & {float(r['F1_penalized']):.2f} & {float(r['F1_clean']):.2f} & "
+                    f"{float(r['dF1_pooled']):+.2f} [{float(r['CI95_low']):+.2f}, {float(r['CI95_high']):+.2f}]{star} \\\\")
+    rows.append("\\addlinespace")
+write("tab_decoding_all.tex", r"""\begin{table}[!htbp]
+\centering
+\caption{All 28 decoding contrasts (clean $-$ penalized, same adapters; official three-class F1 in \%, seed-pooled). Unadjusted 95\% paired bootstrap CIs (documents and adapters resampled jointly for both arms); $^{*}$ Holm-adjusted $p<0.05$ in the family of 28.}
+\label{tab:decoding_all}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Backbone & Checkpoint & Penalized & Clean & $\Delta$F1 [95\% CI] \\
 \midrule
 """ + "\n".join(rows) + r"""
 \bottomrule

@@ -1,0 +1,15 @@
+# Hugging Face model revisions (full commit hashes) used in the December 2026 runs
+BSC-LT/salamandra-7b 0f5fa8e72408190ff526e8917beda21b9da7764f
+BSC-LT/salamandra-7b-instruct a3ed5452fafb3698a0423b1a18bfb5888f4e611b
+meta-llama/Llama-2-7b-chat-hf f5db02db724555f92da89c216ac04704f23d4590
+meta-llama/Llama-2-7b-hf 01c7f73d771dfac7d292323805ebc428287df4f9
+meta-llama/Llama-3.1-8B-Instruct 0e9e39f249a16976918f6564b8830bc894c89659
+meta-llama/Llama-3.2-3B 13afe5124825b4f3751f836b40dafda64c1ed062
+meta-llama/Llama-3.2-3B-Instruct 0cb88a4f764b7a12671c53f0838cd831a0843b95
+meta-llama/Meta-Llama-3.1-8B d04e592bb4f6aa9cfee91e2e20afa771667e1d4b
+meta-llama/Meta-Llama-3.1-8B-Instruct 0e9e39f249a16976918f6564b8830bc894c89659
+meta-llama/Meta-Llama-3-8B 8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920
+meta-llama/Meta-Llama-3-8B-Instruct 8afb486c1db24fe5011ec46dfbe5b5dccdb575c2
+Qwen/Qwen3-8B b968826d9c46dd6066d109eabc6255188de91218
+Qwen/Qwen3-8B-Base 49e3418fbbbca6ecbdf9608b4d22e5a407081db4
+PlanTL-GOB-ES/roberta-base-biomedical-clinical-es c6bfaa3cc4453dc6d947d279e3905c7083663af1

@@ -1,9 +1,9 @@
-# What Really Limits Generative Clinical Entity Extraction?
+# What Limits Generative Entity Extraction from Spanish Clinical Text?
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Code, configurations, statistical analysis and test-set predictions for the paper
-**"What Really Limits Generative Clinical Entity Extraction? A Controlled Study of Decoding, Continual Pretraining and Token Classification with Open Decoder-Only LLMs on Spanish Pharmacological Text"** (Grande, Muñoz, Gutiérrez, Saquete and Mitkov; under review).
+**"What Limits Generative Entity Extraction from Spanish Clinical Text? A Controlled Study of Decoding, Continual Pretraining and Token Classification with Open Decoder-Only LLMs"** (Grande, Muñoz, Gutiérrez, Saquete and Mitkov; under review).
 
 The study compares, on the [PharmaCoNER](https://temu.bsc.es/pharmaconer/) Spanish clinical NER benchmark:
 - **token classification** with decoder-only LLMs (LoRA + linear head) and a Spanish clinical encoder;
@@ -52,6 +52,7 @@ Analysis/
   corpus_tokens.py                   # Continual pretraining token budget
   decoding_bootstrap.py              # Paired bootstrap: clean vs penalized decoding
   uniform_compare.py                 # Untuned clean decoding vs tuned clean and penalized
+  generative_diagnostics.py          # Post-processing decomposition, JSON failures, CPT effect on parsed documents
   make_tables.py                     # Generates every results table of the paper
   export_predictions.py              # Builds the Predictions/ folder
   results/                           # Bootstrap results, per-type scores and diagnostics (CSV / Markdown)
@@ -81,6 +82,10 @@ python Analysis/make_tables.py
 The training and inference scripts were run on a Slurm cluster with NVIDIA A100 40GB GPUs. They contain absolute paths
 to our cluster that must be adapted. Set your Hugging Face token with `huggingface-cli login`; no credentials are
 included in this repository.
+
+## Environment
+
+`environment_lock.txt` pins the Python packages used for the December 2026 runs and all analyses; `model_revisions.txt` lists the Hugging Face commit of every model.
 
 ## Data
 
