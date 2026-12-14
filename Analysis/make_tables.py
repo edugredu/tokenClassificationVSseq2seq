@@ -433,3 +433,48 @@ Corpus & Tokenizer & Documents & Words & Tokens & Optimizer steps / epoch \\
 \end{tabular}
 \end{table}
 """)
+
+# ---------------------------------------------------------------- Table: E9 replication on CardioCCC (pre-registered)
+sc = json.load(open(AUD / "e9_scores.json"))
+dg9 = json.load(open(AUD / "e9_diag.json"))
+bt = {(r["system_a"], r["system_b"]): r for r in csv.DictReader(open(AUD / "e9_bootstrap.csv"))}
+def d9(a, b):
+    r = bt[(a, b)]
+    st_ = "$^{*}$" if r["significant"] == "yes" else ""
+    return f"{float(r['dF1_pooled']):+.2f} [{float(r['CI95_low']):+.2f}, {float(r['CI95_high']):+.2f}]{st_}"
+rows = []
+for m in ("llama3_1", "llama3_2"):
+    for k, lab in ((f"gen|{m}|penalized", "Generative, penalized decoding"), (f"gen|{m}|clean", "Generative, clean decoding"), (f"tc|{m}", "Token classification")):
+        s9 = sc[k]
+        extra = f"{dg9[k]['valid_json']:.1f} & {dg9[k]['labels_ok']:.1f}" if k in dg9 else "-- & --"
+        name = f"\\multirow{{3}}{{*}}{{{MNAME[m]}}}" if k.endswith("penalized") else ""
+        rows.append(f"{name} & {lab} & {s9['P']:.2f} & {s9['R']:.2f} & {s9['F1']:.2f} & {extra} \\\\")
+    rows.append("\\addlinespace")
+s9 = sc["tc|encoder"]
+rows.append(f"{MNAME['encoder']} & Token classification & {s9['P']:.2f} & {s9['R']:.2f} & {s9['F1']:.2f} & -- & -- \\\\")
+tests = []
+for m in ("llama3_1", "llama3_2"):
+    tests.append(f"{MNAME[m]} & {d9(f'gen|{m}|clean', f'gen|{m}|penalized')} & {d9(f'tc|{m}', f'gen|{m}|clean')} & {d9('tc|encoder', f'tc|{m}')} \\\\")
+write("tab_e9.tex", r"""\begin{table}[!htbp]
+\centering
+\caption{Pre-registered replication on CardioCCC-es (MultiCardioNER drug track; 250 test documents, 1,717 FARMACO mentions). All systems are trained on DrugTEMIST-es and scored on the same document-level gold (strict P, R, F1 in \%, seed-pooled over three seeds). Valid JSON: share of generated chunks whose output parses; Labels OK: share of generated labels spelled exactly \texttt{FARMACO}. Lower part: pre-registered tests, $\Delta$F1 with unadjusted 95\% bootstrap CI (paired adapters for decoding); $^{*}$ Holm-adjusted $p<0.05$ within each family of two comparisons.}
+\label{tab:e9}
+\footnotesize
+\begin{tabular}{llccccc}
+\toprule
+Backbone & System & Precision & Recall & F1 & Valid JSON (\%) & Labels OK (\%) \\
+\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\begin{tabular}{lccc}
+\toprule
+Backbone & \makecell{Decoding\\(clean $-$ penalized)} & \makecell{Pipelines\\(TC $-$ generative, clean)} & \makecell{Encoder\\($-$ TC of the backbone)} \\
+\midrule
+""" + "\n".join(tests) + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+""")

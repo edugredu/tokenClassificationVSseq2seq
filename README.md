@@ -96,3 +96,16 @@ The prediction files contain only system outputs (entity strings and offsets) an
 ## License
 
 MIT (code). Model weights are subject to the licenses of their original providers.
+
+## Pre-registered replication on CardioCCC (MultiCardioNER drug track)
+
+`Replication_CardioCCC/` reproduces the replication reported in the paper: train on DrugTEMIST-es, select checkpoints on
+CardioCCC-dev, test on CardioCCC-test (MultiCardioNER v3, Zenodo 10.5281/zenodo.11368861, CC-BY 4.0; not redistributed here).
+- `convert_e9.py`: builds the generative chunks (≤900 tokens of whole sentences), the sentence-level token-classification
+  dataset with character offsets, and the document-level gold.
+- `e9_gen.sh` / `e9_tc.slurm`: Slurm jobs (generative: training + penalized and clean decoding; token classification and encoder).
+- `e9_tc_predict.py`: maps token-classifier predictions back to document character spans.
+- `e9_score.py`: document-level scoring and the pre-registered bootstrap tests.
+- Prompt: `Generative/basePromptInstruction_farmaco.txt`. The generative scripts take `--entity_types FARMACO`,
+  `--test_path` and `--template_path`; the token-classification scripts take `--dataset_path` (defaults reproduce PharmaCoNER).
+- Predictions: `Predictions/cardioccc/` (generative raw outputs and aligned entities per chunk; token-classifier BRAT files per document).

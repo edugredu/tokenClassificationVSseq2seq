@@ -26,6 +26,7 @@ def parse_args():
     parser.add_argument("--gradient_accumulation_steps", type=int, default=8)
     parser.add_argument("--output_dir", type=str, default=None, help="Where to store checkpoints.")
     parser.add_argument("--gradient_checkpointing", action="store_true", help="Enable gradient checkpointing.")
+    parser.add_argument("--dataset_path", type=str, default="", help="E9: load_from_disk dataset instead of PharmaCoNER")
     return parser.parse_args()
 
 
@@ -52,8 +53,13 @@ def main():
     print(f"[INFO] Seeds -> seed={args.seed} data_seed={args.seed}")
     set_all_seeds(args.seed)
 
-    print("[INFO] Loading dataset PlanTL-GOB-ES/pharmaconer")
-    ds = load_dataset("PlanTL-GOB-ES/pharmaconer")
+    if args.dataset_path:  # E9: MultiCardioNER (Data/multicardioner/convert_e9.py)
+        from datasets import load_from_disk
+        print(f"[INFO] Loading dataset from {args.dataset_path}")
+        ds = load_from_disk(args.dataset_path)
+    else:
+        print("[INFO] Loading dataset PlanTL-GOB-ES/pharmaconer")
+        ds = load_dataset("PlanTL-GOB-ES/pharmaconer")
 
     label_list = ds["train"].features["ner_tags"].feature.names
     label2id = {l: i for i, l in enumerate(label_list)}
@@ -172,6 +178,11 @@ def main():
     print("[INFO] Training finished, saving model")
     trainer.save_model(output_dir)
     print("[INFO] Done")
+    if args.dataset_path:  # E9: document-level character-span predictions, then stop
+        from e9_tc_predict import write_doc_predictions
+        write_doc_predictions(trainer.model, tokenizer, ds["test"], id2label, args.max_length,
+                              8, os.path.join(output_dir, "e9_pred_doc"))
+        return
 
 
 if __name__ == "__main__":

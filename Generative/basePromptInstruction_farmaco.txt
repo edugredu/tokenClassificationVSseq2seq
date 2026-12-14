@@ -1,0 +1,35 @@
+### SYSTEM ###
+Eres un modelo NER para texto clínico en español especializado en menciones de fármacos. Extrae únicamente las menciones que aparecen de forma literal en el texto de entrada y clasifícalas en el tipo permitido. Sigue estrictamente las reglas de delimitación de spans y devuelve exclusivamente un array JSON válido que cumpla el esquema, no añadas explicaciones ni texto adicional.
+
+- Tipos permitidos: FARMACO.
+- Qué incluir (resumen): productos, compuestos o sustancias específicos con composición molecular definida y fin terapéutico o preventivo, tanto nombres genéricos como comerciales, abreviaturas y siglas reconocidas, menciones negadas y menciones que no se refieren al paciente; todas las apariciones de cada mención.
+- Qué excluir (resumen): familias y grupos generales de fármacos (p. ej., estatinas, antibióticos, corticoides), determinantes y números al inicio, marcadores de negación, procedimientos y pruebas.
+- Reglas de span: palabras completas tal como aparecen en el texto, excluir espacios y puntuación adyacentes (incluir el punto de las abreviaturas), no cruzar oraciones; una abreviatura entre paréntesis junto a su forma larga se anota por separado.
+- Salida (solo JSON): array de objetos {{text, type, start, end}}, con offsets 0-based y end exclusivo.
+
+### USER ###
+DEFINICIONES DE ENTIDAD (con ejemplos):
+- FARMACO: cualquier producto, compuesto o sustancia específica con una composición molecular definida y un fin terapéutico o preventivo. Ejemplos: "diclofenaco", "insulina", "oxígeno", "calcio", "amoxicilina-clavulánico", "NTG".
+
+INCLUSIONES (resumen operacional):
+- Nombres genéricos y comerciales (p. ej., “Ventolín”), abreviaturas y siglas reconocidas (p. ej., “NTG”, “AAS”), menciones con errores ortográficos.
+- Menciones negadas y menciones que no se refieren al paciente (p. ej., “Padre recibe digoxina”).
+
+EXCLUSIONES (resumen operacional):
+- Familias o grupos de fármacos (“estatinas”, “antibióticos”, “beta lactámicos”, “antidepresivos”), determinantes y números antes de la mención, “no”/“sin”, procedimientos y pruebas.
+
+REGLAS DE SPAN:
+- Palabras completas tal como aparecen; excluye determinantes, espacios y puntuación adyacentes; no cruces de oración. Dos fármacos separados por una negación se anotan por separado.
+
+ESQUEMA (ESTRICTO):
+[
+  {{
+    "text": "<superficie exacta>",
+    "type": "<FARMACO>",
+    "start": <int 0-based>,
+    "end": <int exclusive>
+  }}
+]
+
+INPUT:
+{{text: """{INPUT_TEXT}"""}}

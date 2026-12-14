@@ -1,0 +1,35 @@
+{
+ "train": {
+  "docs": 1000,
+  "entities": 2778,
+  "sentences": 15885,
+  "chunks": 1199,
+  "max_chunk_tokens": 900,
+  "lost_gen": 0,
+  "lost_tc_misaligned": 0,
+  "lost_tc_total": 5,
+  "max_sentence_tokens_llama": 631
+ },
+ "validation": {
+  "docs": 258,
+  "entities": 2510,
+  "sentences": 19435,
+  "chunks": 740,
+  "max_chunk_tokens": 900,
+  "lost_gen": 0,
+  "lost_tc_misaligned": 0,
+  "lost_tc_total": 2,
+  "max_sentence_tokens_llama": 985
+ },
+ "test": {
+  "docs": 250,
+  "entities": 1717,
+  "sentences": 15987,
+  "chunks": 617,
+  "max_chunk_tokens": 900,
+  "lost_gen": 0,
+  "lost_tc_misaligned": 1,
+  "lost_tc_total": 2,
+  "max_sentence_tokens_llama": 307
+ }
+}

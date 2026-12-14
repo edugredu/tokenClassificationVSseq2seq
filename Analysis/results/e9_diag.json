@@ -1,0 +1,22 @@
+{
+ "gen|llama3_1|penalized": {
+  "valid_json": 95.7,
+  "labels_ok": 22.8,
+  "chunks": 1851
+ },
+ "gen|llama3_1|clean": {
+  "valid_json": 99.9,
+  "labels_ok": 100.0,
+  "chunks": 1851
+ },
+ "gen|llama3_2|penalized": {
+  "valid_json": 97.1,
+  "labels_ok": 23.2,
+  "chunks": 1851
+ },
+ "gen|llama3_2|clean": {
+  "valid_json": 99.8,
+  "labels_ok": 99.9,
+  "chunks": 1851
+ }
+}

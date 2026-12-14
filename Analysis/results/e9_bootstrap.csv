@@ -1,0 +1,7 @@
+family,system_a,system_b,F1_a,F1_b,dF1_pooled,CI95_low,CI95_high,p_boot,p_holm,significant
+D2: decoding clean vs penalized (paired adapters),gen|llama3_1|clean,gen|llama3_1|penalized,82.93,69.12,13.81,11.57,16.4,0.0001,0.0002,yes
+D2: decoding clean vs penalized (paired adapters),gen|llama3_2|clean,gen|llama3_2|penalized,79.56,68.47,11.08,8.3,13.57,0.0001,0.0002,yes
+P2: token classification vs generative (clean),tc|llama3_1,gen|llama3_1|clean,78.57,82.93,-4.36,-6.53,-2.23,0.0001,0.0002,yes
+P2: token classification vs generative (clean),tc|llama3_2,gen|llama3_2|clean,77.05,79.56,-2.5,-5.02,0.35,0.0829,0.0829,no
+N2: encoder vs token classification,tc|encoder,tc|llama3_1,91.41,78.57,12.83,11.08,14.7,0.0001,0.0002,yes
+N2: encoder vs token classification,tc|encoder,tc|llama3_2,91.41,77.05,14.35,12.58,16.24,0.0001,0.0002,yes

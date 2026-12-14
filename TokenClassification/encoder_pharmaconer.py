@@ -35,6 +35,7 @@ def parse_args():
     p.add_argument("--learning_rate", type=float, default=5e-5)
     p.add_argument("--batch_size", type=int, default=16)
     p.add_argument("--max_length", type=int, default=256)
+    p.add_argument("--dataset_path", type=str, default="", help="E9: load_from_disk dataset instead of PharmaCoNER")
     p.add_argument("--warmup_ratio", type=float, default=0.1)
     p.add_argument("--weight_decay", type=float, default=0.01)
     return p.parse_args()
@@ -43,7 +44,12 @@ def parse_args():
 def main():
     args = parse_args()
     set_seed(args.seed)
-    ds = load_dataset("PlanTL-GOB-ES/pharmaconer")
+    if args.dataset_path:  # E9: MultiCardioNER (Data/multicardioner/convert_e9.py)
+        from datasets import load_from_disk
+        print(f"[INFO] Loading dataset from {args.dataset_path}")
+        ds = load_from_disk(args.dataset_path)
+    else:
+        ds = load_dataset("PlanTL-GOB-ES/pharmaconer")
     label_list = ds["train"].features["ner_tags"].feature.names
     label2id = {l: i for i, l in enumerate(label_list)}
     id2label = {i: l for l, i in label2id.items()}
@@ -107,6 +113,11 @@ def main():
     )
     trainer.train()
     trainer.save_model(args.output_dir)
+    if args.dataset_path:  # E9: document-level character-span predictions, then stop
+        from e9_tc_predict import write_doc_predictions
+        write_doc_predictions(trainer.model, tokenizer, ds["test"], id2label, args.max_length,
+                              8, os.path.join(args.output_dir, "e9_pred_doc"))
+        return
 
     # Test inference + BRAT export, identical to inference_v2.py
     model = trainer.model.eval()

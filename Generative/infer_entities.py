@@ -348,6 +348,9 @@ def parse_args():
     parser.add_argument("--n_trials", type=int, default=50)
     parser.add_argument("--eval_subset_size", type=int, default=50)
     parser.add_argument("--max_samples", type=int, default=0, help="Limit number of test samples (0 = all).")
+    parser.add_argument("--test_path", type=str, default="", help="jsonl with INPUT_TEXT/assistant (default: PharmaCoNER test)")
+    parser.add_argument("--template_path", type=str, default="", help="prompt template (default: basePromptInstruction.txt)")
+    parser.add_argument("--entity_types", type=str, default="", help="comma-separated types (default: PharmaCoNER types)")
     parser.add_argument("--retry_mode", type=str, default="penalized", choices=["penalized", "off"],
                         help="penalized: on invalid JSON, regenerate with repetition_penalty>=1.1 and no_repeat_ngram_size>=3 (original behaviour); off: no retry.")
     return parser.parse_args()
@@ -358,8 +361,10 @@ def main():
     print(args.__dict__)
 
     base_dir = Path(__file__).resolve().parent
-    template_path = base_dir / "basePromptInstruction.txt"
-    test_path = str(base_dir / "instructed_prompts_test_p0.jsonl")
+    template_path = Path(args.template_path) if args.template_path else base_dir / "basePromptInstruction.txt"
+    test_path = args.test_path or str(base_dir / "instructed_prompts_test_p0.jsonl")
+    if args.entity_types:  # E9: replace the PharmaCoNER type list used by normalisation and validation
+        entity_types[:] = [t.strip() for t in args.entity_types.split(",") if t.strip()]
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Using device: {device}")

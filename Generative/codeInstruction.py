@@ -121,8 +121,15 @@ class JSONStoppingCriteria(StoppingCriteria):
         return False
 
 
+CUSTOM_ENTITY_TYPES = None  # set by --entity_types (E9: FARMACO); None keeps the PharmaCoNER behaviour below
+
+
 def fix_entity_type(entity_type: str) -> str:
     """Fix common entity type errors and normalize to standard types."""
+    if CUSTOM_ENTITY_TYPES:
+        c = unicodedata.normalize("NFKD", str(entity_type).strip().upper()).encode("ascii", "ignore").decode("ascii")
+        c = re.sub(r"_+", "_", re.sub(r"\s+", "_", c).replace("-", "_")).strip("_")
+        return c if c in CUSTOM_ENTITY_TYPES else "UNCLEAR"
     type_corrections = {
         "PROTEINAS ": "PROTEINAS",
         " PROTEINAS": "PROTEINAS",
@@ -722,6 +729,8 @@ def main():
     parser.add_argument("--train_path", type=str, required=True)
     parser.add_argument("--valid_path", type=str, required=True)
     parser.add_argument("--template_path", type=str, required=True)
+    parser.add_argument("--entity_types", type=str, default="",
+                        help="comma-separated entity types (E9: FARMACO); empty = PharmaCoNER types")
     parser.add_argument("--output_dir", type=str, default="./outputs")
 
     # Sequence & batching
@@ -776,6 +785,10 @@ def main():
     parser.add_argument("--seed", type=int, default=1234)
 
     args = parser.parse_args()
+    global CUSTOM_ENTITY_TYPES
+    if args.entity_types:
+        CUSTOM_ENTITY_TYPES = {t.strip().upper() for t in args.entity_types.split(",") if t.strip()}
+        print(f"Custom entity types: {sorted(CUSTOM_ENTITY_TYPES)}")
     set_seed(args.seed)
 
     if is_rank0():
