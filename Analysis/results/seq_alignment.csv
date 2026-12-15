@@ -1,0 +1,13 @@
+family,A,B,F1_A,F1_B,dF1,CI95_low,CI95_high,p_boot,p_holm,significant
+P1-seq: TC vs Gen (sequential alignment),tc|llama2,gen|llama2|seq,74.57,10.48,64.08,55.51,72.24,0.0001,0.0006,yes
+P1-seq: TC vs Gen (sequential alignment),tc|llama3,gen|llama3|seq,73.93,74.25,-0.32,-5.17,5.27,0.8579,1.0,no
+P1-seq: TC vs Gen (sequential alignment),tc|llama3_1,gen|llama3_1|seq,74.3,76.86,-2.56,-7.25,2.99,0.3217,0.9651,no
+P1-seq: TC vs Gen (sequential alignment),tc|llama3_2,gen|llama3_2|seq,71.75,71.53,0.22,-4.27,4.95,0.9585,1.0,no
+P1-seq: TC vs Gen (sequential alignment),tc|qwen3_8b,gen|qwen3_8b|seq,74.85,69.21,5.64,-0.25,11.93,0.0611,0.2444,no
+P1-seq: TC vs Gen (sequential alignment),tc|salamandra_7b,gen|salamandra_7b|seq,79.77,0.36,79.41,77.19,81.62,0.0001,0.0006,yes
+A1: sequential vs first-occurrence (same outputs),gen|llama2|seq,gen|llama2|first,10.48,9.35,1.13,0.22,2.27,0.0063,0.0126,yes
+A1: sequential vs first-occurrence (same outputs),gen|llama3|seq,gen|llama3|first,74.25,67.37,6.88,5.35,8.49,0.0001,0.0006,yes
+A1: sequential vs first-occurrence (same outputs),gen|llama3_1|seq,gen|llama3_1|first,76.86,70.2,6.66,5.19,8.19,0.0001,0.0006,yes
+A1: sequential vs first-occurrence (same outputs),gen|llama3_2|seq,gen|llama3_2|first,71.53,65.23,6.31,4.9,7.73,0.0001,0.0006,yes
+A1: sequential vs first-occurrence (same outputs),gen|qwen3_8b|seq,gen|qwen3_8b|first,69.21,62.71,6.5,5.03,8.03,0.0001,0.0006,yes
+A1: sequential vs first-occurrence (same outputs),gen|salamandra_7b|seq,gen|salamandra_7b|first,0.36,0.36,0.0,0.0,0.0,1.0,1.0,no

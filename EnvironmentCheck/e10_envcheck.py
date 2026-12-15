@@ -27,6 +27,7 @@ B = 10000
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--paradigm", choices=["tc", "gen", "both"], default="both")
+    ap.add_argument("--paired_env", action="store_true", help="reviewer-requested deviation: ENV families pair the same seed in both environments (CPT families stay independent)")
     args = ap.parse_args()
     old = {k.replace("__", "|"): z[:, 1, 0] for k, z in np.load(OUT / "counts_cache_clean.npz").items()}  # [seed, k, doc]
     s2d, _ = bs.sentence_to_doc()
@@ -59,14 +60,14 @@ def main():
         for fam, pairs in fams.items():
             recs, ps = [], []
             for la, a, lb, b in pairs:
-                d = boot(a, "a") - boot(b, "b")
+                d = boot(a, "a") - boot(b, "a" if (args.paired_env and fam.startswith("ENV")) else "b")
                 p = min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()) + 1 / B)
                 recs.append([fam, la, lb, round(pooled(a), 2), round(pooled(b), 2), round(pooled(a) - pooled(b), 2),
                              round(float(np.percentile(d, 2.5)), 2), round(float(np.percentile(d, 97.5)), 2), p])
                 ps.append(p)
             for r, adj in zip(recs, bs.holm(np.array(ps))):
                 rows.append(r + [round(float(adj), 4), "yes" if adj < 0.05 else "no"])
-        with open(OUT / f"e10_envcheck_{par}.csv", "w", newline="") as f:
+        with open(OUT / f"e10_envcheck_{par}{'_pairedenv' if args.paired_env else ''}.csv", "w", newline="") as f:
             csv.writer(f).writerows([["family", "A", "B", "F1_A", "F1_B", "dF1", "CI95_low", "CI95_high", "p_boot", "p_holm", "significant"]] + rows)
         for r in rows:
             print(*r)

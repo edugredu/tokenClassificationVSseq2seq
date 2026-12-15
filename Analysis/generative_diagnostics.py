@@ -14,7 +14,7 @@ import statistics as st
 import sys
 
 sys.path.insert(0, ".")
-from autofix_ablation import as_set, variants, G  # noqa: E402
+from autofix_ablation import as_set, variants, occurrences, fix_entity_type, G  # noqa: E402
 
 VALID = {"PROTEINAS", "NORMALIZABLES", "NO_NORMALIZABLES", "UNCLEAR"}
 SEEDS = ["1234", "2025", "42"]
@@ -33,8 +33,40 @@ def f1(t):
     return 200 * t[0] / max(2 * t[0] + t[1] + t[2], 1)
 
 
+def sequential(raw, text):
+    """Occurrence-aware one-to-one alignment: the n-th generated mention of a string goes to its n-th verbatim
+    occurrence (gold-independent); surplus repeats keep the last occurrence; non-verbatim strings keep their offsets."""
+    res, seen = [], {}
+    for e in raw:
+        txt = e.get("text").strip() if isinstance(e.get("text"), str) else ""
+        if not txt:
+            continue
+        e = dict(e, type=fix_entity_type(str(e.get("type", ""))))
+        occ = occurrences(text, txt)
+        if not occ:
+            res.append(e)
+            continue
+        i = occ[min(seen.get(txt, 0), len(occ) - 1)]
+        seen[txt] = seen.get(txt, 0) + 1
+        res.append(dict(e, start=i, end=i + len(txt)))
+    return res
+
+
+def nonverbatim_tp(raw, text, gold):
+    """Entities whose generated string does not occur verbatim (they keep generated offsets) but still match gold."""
+    n = tp = 0
+    for e in raw:
+        txt = e.get("text").strip() if isinstance(e.get("text"), str) else ""
+        if not txt or occurrences(text, txt):
+            continue
+        n += 1
+        tp += bool(drop_unclear(as_set([dict(e, type=fix_entity_type(str(e.get("type", ""))))])) & gold)
+    return n, tp
+
+
 def decompose(files):
-    keys = ["raw", "+type", "+offset", "+type+offset", "offset=all"]
+    keys = ["raw", "+type", "+offset", "+type+offset", "offset=all", "offset=near", "offset=seq"]
+    nv = [0, 0]
     tot = {k: [0, 0, 0] for k in keys}
     n = valid = trunc = ents = goodlab = 0
     gold_failed, gold_ok = [], []
@@ -50,6 +82,9 @@ def decompose(files):
                 ents += 1
                 goodlab += isinstance(e.get("type"), str) and e.get("type") in VALID
             v = variants(r["raw_entities"], r["input"]["INPUT_TEXT"])
+            v["offset=seq"] = sequential(r["raw_entities"], r["input"]["INPUT_TEXT"])
+            a, b = nonverbatim_tp(r["raw_entities"], r["input"]["INPUT_TEXT"], g)
+            nv[0] += a; nv[1] += b
             for k in keys:
                 p = drop_unclear(as_set(v[k]))
                 tot[k][0] += len(p & g); tot[k][1] += len(p - g); tot[k][2] += len(g - p)
@@ -57,6 +92,7 @@ def decompose(files):
     return {**{f"F1_{k}": round(f1(t), 2) for k, t in tot.items()},
             "valid_json": round(100 * valid / n, 1), "truncated": round(100 * trunc / n, 1),
             "labels_ok": round(100 * goodlab / max(ents, 1), 1),
+            "nonverbatim_preds": nv[0], "nonverbatim_tp": nv[1],
             "failed_docs": len(gold_failed), "median_gold_failed": med(gold_failed), "median_gold_ok": med(gold_ok)}
 
 

@@ -1,0 +1,13 @@
+family,A,B,F1_A,F1_B,dF1,CI95_low,CI95_high,p_boot,p_holm,significant
+ENV-G,cima_e1 current env,cima_e1 old env,62.3,62.26,0.04,-3.89,3.85,0.9801,1.0,no
+ENV-G,cima_e2 current env,cima_e2 old env,61.84,61.89,-0.05,-4.02,4.0,0.9679,1.0,no
+ENV-G,fda_e1 current env,fda_e1 old env,62.75,61.94,0.81,-3.66,5.09,0.6970999999999999,1.0,no
+ENV-G,fda_e2 current env,fda_e2 old env,64.86,65.09,-0.23,-3.97,2.55,0.9315,1.0,no
+ENV-G,cimafda_e1 current env,cimafda_e1 old env,66.1,64.81,1.29,-1.44,4.18,0.3651,1.0,no
+ENV-G,cimafda_e2 current env,cimafda_e2 old env,63.98,63.76,0.22,-2.8,3.24,0.8431,1.0,no
+CPT-G,cima_e1 current env,no-CPT control (current env),62.3,65.23,-2.93,-6.06,-0.34,0.0259,0.1554,no
+CPT-G,cima_e2 current env,no-CPT control (current env),61.84,65.23,-3.39,-7.4,0.32,0.0737,0.3685,no
+CPT-G,fda_e1 current env,no-CPT control (current env),62.75,65.23,-2.48,-5.68,0.34,0.0863,0.3685,no
+CPT-G,fda_e2 current env,no-CPT control (current env),64.86,65.23,-0.37,-3.49,2.77,0.7891,1.0,no
+CPT-G,cimafda_e1 current env,no-CPT control (current env),66.1,65.23,0.87,-1.66,3.97,0.5597,1.0,no
+CPT-G,cimafda_e2 current env,no-CPT control (current env),63.98,65.23,-1.25,-4.01,1.76,0.3591,1.0,no

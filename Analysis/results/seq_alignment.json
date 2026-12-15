@@ -1,0 +1,29 @@
+{
+ "llama2": {
+  "first_matches_cache": true,
+  "repeats_per_output_clean": 0.17
+ },
+ "llama3": {
+  "first_matches_cache": true,
+  "repeats_per_output_clean": 1.15,
+  "repeats_per_output_penalized": 0.05
+ },
+ "llama3_1": {
+  "first_matches_cache": true,
+  "repeats_per_output_clean": 1.11,
+  "repeats_per_output_penalized": 0.1
+ },
+ "llama3_2": {
+  "first_matches_cache": true,
+  "repeats_per_output_clean": 1.02,
+  "repeats_per_output_penalized": 0.08
+ },
+ "qwen3_8b": {
+  "first_matches_cache": true,
+  "repeats_per_output_clean": 0.92
+ },
+ "salamandra_7b": {
+  "first_matches_cache": true,
+  "repeats_per_output_clean": 0.0
+ }
+}

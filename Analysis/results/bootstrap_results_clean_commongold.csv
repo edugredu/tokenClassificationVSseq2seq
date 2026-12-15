@@ -1,0 +1,68 @@
+family,system_a,system_b,F1_a,F1_b,dF1_mean_of_seeds,dF1_pooled,F1_a_pooled,F1_b_pooled,CI95_low,CI95_high,p_boot,p_holm,significant
+G1: generative CPT vs base control,gen|llama2|cima_e1,gen|llama2|base_control,0.92,8.83,-7.91,-8.25,0.92,9.17,-15.95,-1.46,0.0093,0.1674,no
+G1: generative CPT vs base control,gen|llama2|cima_e2,gen|llama2|base_control,2.33,8.83,-6.49,-6.83,2.34,9.17,-14.53,0.11,0.0551,0.8265,no
+G1: generative CPT vs base control,gen|llama2|fda_e1,gen|llama2|base_control,2.42,8.83,-6.41,-6.59,2.58,9.17,-15.0,1.29,0.11510000000000001,1.0,no
+G1: generative CPT vs base control,gen|llama2|fda_e2,gen|llama2|base_control,0.57,8.83,-8.26,-8.6,0.57,9.17,-16.1,-1.95,0.0031,0.062,no
+G1: generative CPT vs base control,gen|llama2|cimafda_e1,gen|llama2|base_control,4.51,8.83,-4.32,-4.57,4.6,9.17,-12.89,3.31,0.2829,1.0,no
+G1: generative CPT vs base control,gen|llama2|cimafda_e2,gen|llama2|base_control,0.04,8.83,-8.79,-9.13,0.04,9.17,-16.59,-2.49,0.0001,0.0024,yes
+G1: generative CPT vs base control,gen|llama3|cima_e1,gen|llama3|base_control,61.35,64.94,-3.59,-3.52,61.42,64.94,-7.81,0.48,0.0853,1.0,no
+G1: generative CPT vs base control,gen|llama3|cima_e2,gen|llama3|base_control,54.86,64.94,-10.08,-9.92,55.02,64.94,-15.65,-4.99,0.0001,0.0024,yes
+G1: generative CPT vs base control,gen|llama3|fda_e1,gen|llama3|base_control,62.01,64.94,-2.93,-2.93,62.01,64.94,-5.8,-0.08,0.0441,0.7056,no
+G1: generative CPT vs base control,gen|llama3|fda_e2,gen|llama3|base_control,58.87,64.94,-6.07,-6.02,58.92,64.94,-10.84,-1.75,0.0043,0.0817,no
+G1: generative CPT vs base control,gen|llama3|cimafda_e1,gen|llama3|base_control,59.77,64.94,-5.17,-5.16,59.77,64.94,-8.2,-2.15,0.0011,0.0231,yes
+G1: generative CPT vs base control,gen|llama3|cimafda_e2,gen|llama3|base_control,57.66,64.94,-7.28,-7.24,57.7,64.94,-12.02,-3.32,0.00030000000000000003,0.0066,yes
+G1: generative CPT vs base control,gen|llama3_1|cima_e1,gen|llama3_1|base_control,65.83,68.59,-2.76,-2.75,65.84,68.59,-6.39,0.55,0.0997,1.0,no
+G1: generative CPT vs base control,gen|llama3_1|cima_e2,gen|llama3_1|base_control,66.21,68.59,-2.38,-2.37,66.22,68.59,-5.98,1.0,0.1523,1.0,no
+G1: generative CPT vs base control,gen|llama3_1|fda_e1,gen|llama3_1|base_control,65.57,68.59,-3.02,-3.03,65.55,68.59,-6.92,0.66,0.10250000000000001,1.0,no
+G1: generative CPT vs base control,gen|llama3_1|fda_e2,gen|llama3_1|base_control,66.12,68.59,-2.47,-2.47,66.12,68.59,-5.28,0.64,0.1047,1.0,no
+G1: generative CPT vs base control,gen|llama3_1|cimafda_e1,gen|llama3_1|base_control,64.02,68.59,-4.57,-4.57,64.02,68.59,-8.45,-0.96,0.014499999999999999,0.2465,no
+G1: generative CPT vs base control,gen|llama3_1|cimafda_e2,gen|llama3_1|base_control,65.77,68.59,-2.82,-2.81,65.78,68.59,-5.94,0.31,0.0747,1.0,no
+G1: generative CPT vs base control,gen|llama3_2|cima_e1,gen|llama3_2|base_control,61.33,63.26,-1.93,-1.92,61.34,63.27,-5.22,1.3,0.2311,1.0,no
+G1: generative CPT vs base control,gen|llama3_2|cima_e2,gen|llama3_2|base_control,61.18,63.26,-2.08,-2.08,61.19,63.27,-4.79,0.48,0.10450000000000001,1.0,no
+G1: generative CPT vs base control,gen|llama3_2|fda_e1,gen|llama3_2|base_control,60.58,63.26,-2.69,-2.67,60.6,63.27,-6.97,1.04,0.1671,1.0,no
+G1: generative CPT vs base control,gen|llama3_2|fda_e2,gen|llama3_2|base_control,64.23,63.26,0.97,0.99,64.26,63.27,-2.88,5.15,0.6431,1.0,no
+G1: generative CPT vs base control,gen|llama3_2|cimafda_e1,gen|llama3_2|base_control,63.93,63.26,0.67,0.67,63.94,63.27,-1.87,2.9,0.5458999999999999,1.0,no
+G1: generative CPT vs base control,gen|llama3_2|cimafda_e2,gen|llama3_2|base_control,62.62,63.26,-0.64,-0.62,62.64,63.27,-3.88,2.09,0.6985,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama2|cima_e1,tc|llama2|baseline,74.4,74.33,0.07,0.07,74.4,74.33,-1.25,1.34,0.9223,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama2|cima_e2,tc|llama2|baseline,74.48,74.33,0.15,0.15,74.48,74.33,-1.37,1.66,0.8513,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama2|fda_e1,tc|llama2|baseline,74.28,74.33,-0.05,-0.05,74.28,74.33,-1.27,1.2,0.9145,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama2|fda_e2,tc|llama2|baseline,74.29,74.33,-0.04,-0.04,74.29,74.33,-1.36,1.27,0.9419,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama2|cimafda_e1,tc|llama2|baseline,74.64,74.33,0.31,0.32,74.65,74.33,-0.93,1.54,0.6095,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama2|cimafda_e2,tc|llama2|baseline,74.39,74.33,0.06,0.06,74.39,74.33,-1.23,1.37,0.9420999999999999,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3|cima_e1,tc|llama3|baseline,73.08,73.58,-0.5,-0.51,73.08,73.59,-2.17,1.25,0.5660999999999999,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3|cima_e2,tc|llama3|baseline,72.33,73.58,-1.25,-1.25,72.33,73.59,-3.13,0.72,0.20409999999999998,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3|fda_e1,tc|llama3|baseline,72.32,73.58,-1.26,-1.26,72.33,73.59,-3.08,0.55,0.1633,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3|fda_e2,tc|llama3|baseline,71.71,73.58,-1.88,-1.88,71.71,73.59,-3.64,-0.05,0.0431,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3|cimafda_e1,tc|llama3|baseline,73.63,73.58,0.05,0.04,73.63,73.59,-1.75,1.91,0.9555,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3|cimafda_e2,tc|llama3|baseline,72.98,73.58,-0.6,-0.61,72.98,73.59,-2.39,1.22,0.4995,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_1|cima_e1,tc|llama3_1|baseline,74.1,73.93,0.17,0.18,74.11,73.93,-1.27,1.48,0.7847,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_1|cima_e2,tc|llama3_1|baseline,72.94,73.93,-0.99,-0.99,72.94,73.93,-2.39,0.38,0.1527,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_1|fda_e1,tc|llama3_1|baseline,72.91,73.93,-1.03,-1.02,72.91,73.93,-2.64,0.52,0.19549999999999998,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_1|fda_e2,tc|llama3_1|baseline,72.8,73.93,-1.13,-1.13,72.8,73.93,-2.45,0.19,0.0883,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_1|cimafda_e1,tc|llama3_1|baseline,72.96,73.93,-0.97,-0.96,72.97,73.93,-2.36,0.42,0.15969999999999998,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_1|cimafda_e2,tc|llama3_1|baseline,73.0,73.93,-0.94,-0.93,73.0,73.93,-2.29,0.37,0.15669999999999998,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_2|cima_e1,tc|llama3_2|baseline,71.73,71.39,0.35,0.35,71.74,71.39,-1.32,2.11,0.6815,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_2|cima_e2,tc|llama3_2|baseline,71.54,71.39,0.15,0.16,71.54,71.39,-1.64,1.97,0.8477,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_2|fda_e1,tc|llama3_2|baseline,71.44,71.39,0.05,0.06,71.45,71.39,-1.98,2.09,0.9215,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_2|fda_e2,tc|llama3_2|baseline,70.81,71.39,-0.58,-0.57,70.82,71.39,-2.54,1.45,0.5879,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_2|cimafda_e1,tc|llama3_2|baseline,71.28,71.39,-0.11,-0.1,71.28,71.39,-1.74,1.64,0.8935,1.0,no
+T1: token-cls CPT vs matched baseline,tc|llama3_2|cimafda_e2,tc|llama3_2|baseline,70.98,71.39,-0.41,-0.41,70.98,71.39,-1.96,1.28,0.6194999999999999,1.0,no
+C1: controls,gen|llama2|instruct30,gen|llama2|base_control,34.69,8.83,25.86,25.53,34.7,9.17,17.3,34.56,0.0001,0.0008,yes
+C1: controls,gen|llama2|instruct6,gen|llama2|instruct30,22.35,34.69,-12.34,-11.65,23.05,34.7,-23.24,-2.02,0.0143,0.0572,no
+C1: controls,gen|llama3|instruct30,gen|llama3|base_control,64.37,64.94,-0.57,-0.57,64.37,64.94,-4.26,2.76,0.7434999999999999,1.0,no
+C1: controls,gen|llama3|instruct6,gen|llama3|instruct30,48.44,64.37,-15.93,-15.91,48.45,64.37,-20.38,-11.47,0.0001,0.0008,yes
+C1: controls,gen|llama3_1|instruct30,gen|llama3_1|base_control,68.71,68.59,0.12,0.12,68.71,68.59,-2.82,3.39,0.9645,1.0,no
+C1: controls,gen|llama3_1|instruct6,gen|llama3_1|instruct30,58.68,68.71,-10.03,-9.83,58.88,68.71,-16.41,-3.29,0.0009000000000000001,0.0045,yes
+C1: controls,gen|llama3_2|instruct30,gen|llama3_2|base_control,64.7,63.26,1.44,1.44,64.71,63.27,-0.93,3.88,0.2155,0.6465,no
+C1: controls,gen|llama3_2|instruct6,gen|llama3_2|instruct30,57.73,64.7,-6.97,-6.94,57.77,64.71,-11.31,-3.21,0.00030000000000000003,0.0018,yes
+"P1: paradigm, no CPT",tc|llama2|baseline,gen|llama2|base_control,74.33,8.83,65.5,65.16,74.33,9.17,57.52,72.32,0.0001,0.0006,yes
+"P1: paradigm, no CPT",tc|llama3|baseline,gen|llama3|base_control,73.58,64.94,8.65,8.65,73.59,64.94,3.68,13.97,0.0007,0.0021,yes
+"P1: paradigm, no CPT",tc|llama3_1|baseline,gen|llama3_1|base_control,73.93,68.59,5.34,5.34,73.93,68.59,0.34,10.72,0.0333,0.0333,yes
+"P1: paradigm, no CPT",tc|llama3_2|baseline,gen|llama3_2|base_control,71.39,63.26,8.12,8.12,71.39,63.27,3.73,12.73,0.0007,0.0021,yes
+"P1: paradigm, no CPT",tc|qwen3_8b|baseline,gen|qwen3_8b|base_control,74.66,62.28,12.38,12.38,74.66,62.28,6.29,18.51,0.0001,0.0006,yes
+"P1: paradigm, no CPT",tc|salamandra_7b|baseline,gen|salamandra_7b|base_control,79.47,0.35,79.12,79.12,79.47,0.35,76.87,81.32,0.0001,0.0006,yes
+N1: backbones vs Llama 3.1 and encoder,tc|salamandra_7b|baseline,tc|llama3_1|baseline,79.47,73.93,5.54,5.54,79.47,73.93,3.72,7.41,0.0001,0.0005,yes
+N1: backbones vs Llama 3.1 and encoder,tc|qwen3_8b|baseline,tc|llama3_1|baseline,74.66,73.93,0.73,0.74,74.66,73.93,-0.64,2.1,0.28909999999999997,0.2891,no
+N1: backbones vs Llama 3.1 and encoder,gen|qwen3_8b|base_control,gen|llama3_1|base_control,62.28,68.59,-6.31,-6.31,62.28,68.59,-11.31,-1.62,0.008499999999999999,0.017,yes
+N1: backbones vs Llama 3.1 and encoder,tc|encoder|roberta_bio_clin,tc|llama3_1|baseline,90.27,73.93,16.34,16.34,90.27,73.93,14.12,18.66,0.0001,0.0005,yes
+N1: backbones vs Llama 3.1 and encoder,tc|encoder|roberta_bio_clin,tc|salamandra_7b|baseline,90.27,79.47,10.8,10.8,90.27,79.47,8.82,12.86,0.0001,0.0005,yes

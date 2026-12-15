@@ -197,7 +197,7 @@ for m in MODELS:
     body.append("\\midrule" if m != MODELS[-1] else "")
 write("tab_cpt.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Continual pretraining (CPT) versus the matched no-CPT baseline trained with the same recipe from the same base checkpoint. Official three-class F1 in \%, seed-pooled; clean decoding for generation. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI (documents $\times$ seeds, $B=10{,}000$); $^{*}$ Holm-adjusted $p<0.05$ within each paradigm (24 comparisons each). Differences are computed from unrounded values; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
+\caption{Continual pretraining (CPT) versus the matched no-CPT baseline trained with the same recipe from the same base checkpoint. Official three-class F1 in \%, seed-pooled; clean decoding for generation. $\Delta$F1 with unadjusted 95\% bootstrap CI (documents and fine-tuned models resampled as crossed factors, $B=10{,}000$); $^{*}$ Holm-adjusted $p<0.05$ within each paradigm (24 comparisons each). Differences are computed from unrounded values; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
 \label{tab:cpt}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -221,7 +221,7 @@ for m in MODELS:
     ctrl.append(f"{MNAME[m]} & Instruct 6 ep vs.\\ instruct 30 ep & {delta(f'gen|{m}|instruct6', f'gen|{m}|instruct30')} \\\\")
 gap = []
 FAMS = [("P1", "\\textit{Token-classification vs.\\ generative pipeline, no CPT (6 comparisons)}"),
-        ("N1", "\\textit{Backbones vs.\\ the prespecified Llama 3.1 8B reference and the encoder (5 comparisons)}")]
+        ("N1", "\\textit{Backbones vs.\\ the Llama 3.1 8B reference fixed before testing and the encoder (5 comparisons)}")]
 for fam_id, head in FAMS:
     gap.append(f"\\multicolumn{{4}}{{l}}{{{head}}} \\\\")
     for (a, b), r in boot_cg.items():
@@ -238,7 +238,7 @@ for fam_id, head in FAMS:
             gap.append(f"{nm(a)} vs.\\ {nm(b)} & {float(r['F1_a_pooled']):.2f} & {float(r['F1_b_pooled']):.2f} & {delta(a, b, boot_cg)} \\\\")
 write("tab_controls.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Control comparisons for generative extraction (clean decoding, official three-class scoring). $\Delta$F1 (seed-pooled) in percentage points with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within the family of 8 comparisons; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
+\caption{Control comparisons for generative extraction (clean decoding, official three-class scoring). $\Delta$F1 (seed-pooled) in percentage points with unadjusted 95\% bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within the family of 8 comparisons; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
 \label{tab:controls}
 \footnotesize
 \begin{tabular}{llc}
@@ -252,7 +252,7 @@ Backbone & Comparison & $\Delta$F1 [95\% CI] \\
 """)
 write("tab_gap.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Prespecified comparisons between pipelines and between backbones, all without continual pretraining (three-class F1 in \%, seed-pooled; clean decoding). All systems are scored on the document-level gold: the 42 entities missing from the token classifiers' sentence-level gold count as their false negatives. Sentence-level values are in Tables~\ref{tab:main} and~\ref{tab:scoring} and give the same significance decisions. $\Delta$F1 with unadjusted 95\% hierarchical bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each family. $^{\dagger}$Both systems decoded with the same fixed, untuned clean configuration (Section~\ref{subsec:res_decoding}); tested in the decoding-robustness family. Differences are computed from unrounded values; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
+\caption{Comparisons specified before testing between pipelines and between backbones, all without continual pretraining (three-class F1 in \%, seed-pooled; clean decoding). All systems are scored on the document-level gold: the 42 entities missing from the token classifiers' sentence-level gold count as their false negatives. Sentence-level values are in Tables~\ref{tab:main} and~\ref{tab:scoring} and give the same significance decisions. $\Delta$F1 with unadjusted 95\% bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each family. $^{\dagger}$Both systems decoded with the same fixed, untuned clean configuration (Section~\ref{subsec:res_decoding}); tested in the decoding-robustness family. Differences are computed from unrounded values; a CI that excludes zero does not by itself imply Holm-adjusted significance.}
 \label{tab:gap}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -307,6 +307,9 @@ Gold entities, sentence level (token classification) & """ + g_tc + r""" \\
 """)
 
 # ---------------------------------------------------------------- Appendix: 4-class scoring + TC gold sensitivity
+CG4 = {}  # seed-pooled 4-class F1 on the common document-level gold (bootstrap_stats.py --decoding clean --common_gold)
+for r in csv.DictReader(open(AUD / "bootstrap_results_clean_commongold.csv")):
+    CG4[r["system_a"]], CG4[r["system_b"]] = float(r["F1_a_pooled"]), float(r["F1_b_pooled"])
 MISSING = sum(gold("gen|llama3_1|base_control", t) - gold("tc|llama3_1|baseline", t) for t in TYPES)
 rows = []
 for n, lab in [("tc|llama2|baseline", "Llama 2 7B (TC)"), ("tc|llama3|baseline", "Llama 3 8B (TC)"),
@@ -315,7 +318,7 @@ for n, lab in [("tc|llama2|baseline", "Llama 2 7B (TC)"), ("tc|llama3|baseline",
                ("tc|encoder|roberta_bio_clin", "RoBERTa-bio-clin-es (TC)"),
                ("gen|llama3|base_control", "Llama 3 8B (Gen)"), ("gen|llama3_1|base_control", "Llama 3.1 8B (Gen)"),
                ("gen|llama3_2|base_control", "Llama 3.2 3B (Gen)"), ("gen|qwen3_8b|base_control", "Qwen3 8B (Gen)")]:
-    f3, f4 = f1mean(clean, n, 1), f1mean(clean, n, 0)
+    f3, f4 = f1mean(clean, n, 1), CG4[n]
     if n.startswith("tc"):
         t = clean[n][:, 1, 0].sum((0, -1)).astype(float)
         fn = t[2] + 3 * (MISSING - 0)  # the 42 lost entities (none is UNCLEAR) counted as misses in each of 3 seeds
@@ -325,12 +328,12 @@ for n, lab in [("tc|llama2|baseline", "Llama 2 7B (TC)"), ("tc|llama3|baseline",
     rows.append(f"{lab} & {f3:.2f} & {sens} & {f4:.2f} \\\\")
 write("tab_scoring.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Sensitivity of the main results to the scoring definition (seed-pooled F1, \%, no continual pretraining, clean decoding). Three-class scoring is the official PharmaCoNER definition used throughout the paper. \emph{Sentence-level gold}: the gold used to train and score the token classifiers. \emph{Document-level gold}: the official test annotations, also used for the generative systems; token classifiers are rescored with the """ + str(MISSING) + r""" entities missing from their sentence-level gold counted as false negatives, i.e.\ against the same entity set as the generative systems. \emph{Sentence-level gold (4-class)}: UNCLEAR also scored; for the generative systems, which have no sentence-level version, this column uses their usual document-level gold. Bootstrap tests were recomputed under the document-level gold and the 4-class scoring; their significance decisions are reported in Section~\ref{subsec:stats} and Table~\ref{tab:gap}.}
+\caption{Sensitivity of the main results to the scoring definition (seed-pooled F1, \%, no continual pretraining, clean decoding). Three-class scoring is the official PharmaCoNER definition used throughout the paper. \emph{Sentence-level gold}: the gold used to train and score the token classifiers. \emph{Document-level gold}: the official test annotations, also used for the generative systems; token classifiers are rescored with the """ + str(MISSING) + r""" entities missing from their sentence-level gold counted as false negatives, i.e.\ against the same entity set as the generative systems. \emph{Document-level gold (4-class)}: UNCLEAR also scored, all systems on the same document-level gold (the entities missing from the token classifiers' sentence-level gold counted as their false negatives). All bootstrap tests were recomputed with 4-class scoring on this common gold; the changed significance decisions are reported in Section~\ref{subsec:stats}.}
 \label{tab:scoring}
 \footnotesize
 \begin{tabular}{lccc}
 \toprule
-System & \makecell{Sentence-level gold\\(3-class)} & \makecell{Document-level gold\\(3-class)} & \makecell{Sentence-level gold\\(4-class)} \\
+System & \makecell{Sentence-level gold\\(3-class)} & \makecell{Document-level gold\\(3-class)} & \makecell{Document-level gold\\(4-class)} \\
 \midrule
 """ + "\n".join(rows) + r"""
 \bottomrule
@@ -350,23 +353,25 @@ for k, lab in LAB.items():
         fails = 100 - d["valid_json"]
         trunc_share = f"{100 * d['truncated'] / fails:.0f}" if fails > 0 else "--"
         rows.append(f"{lab if dmode == 'penalized' else ''} & {dmode} & {d['F1_raw']:.2f} & {d['F1_+offset']:.2f} & {d['F1_+type+offset']:.2f} & "
-                    f"{d['F1_offset=all']:.2f} & {d['valid_json']:.1f} & {trunc_share} & {d['median_gold_failed']:.0f} / {d['median_gold_ok']:.0f} \\\\")
+                    f"{d['F1_offset=all']:.2f} & {d['F1_offset=seq']:.2f} & {d['valid_json']:.1f} & {trunc_share} & {d['median_gold_failed']:.0f} / {d['median_gold_ok']:.0f} \\\\")
     rows.append("\\addlinespace")
 jr = [f"{MNAME[m]}, CPT {CNAME[c.split('_e')[0]]} ep {c[-1]} & {v['valid_base']:.1f} & {v['valid_cpt']:.1f} & {v['joint_docs']} & "
       f"{v['F1_base_joint']:.2f} & {v['F1_cpt_joint']:.2f} & {v['delta_joint']:+.2f} \\\\"
       for mc, v in dg["penalized_cpt_vs_base"].items() for m, c in [mc.split("|")]]
 write("tab_diagnostics.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Diagnostics of generative outputs (official three-class F1 in \%, seed-pooled). \emph{Generated offsets}: entities scored with the offsets and labels written by the model. \emph{Alignment only}: offsets replaced by the first occurrence of the mention string, labels as generated. \emph{Scored pipeline}: alignment plus label normalization (the configuration used throughout the paper). \emph{All occurrences}: every occurrence of the mention string annotated. Truncated: share of the document-seed outputs without valid JSON whose output has no closing bracket. Gold entities: median number of gold entities in documents without / with valid JSON.}
+\caption{Diagnostics of generative outputs (official three-class F1 in \%, seed-pooled). \emph{Generated offsets}: entities scored with the offsets and labels written by the model. \emph{Alignment only}: offsets replaced by the first occurrence of the mention string, labels as generated. \emph{Scored pipeline}: alignment plus label normalization (the configuration used throughout the paper). \emph{All occurrences}: every occurrence of the mention string annotated. \emph{Sequential}: the $n$-th generated mention of a string aligned to its $n$-th occurrence (Section~\ref{subsec:res_align}). Truncated: share of the document-seed outputs without valid JSON whose output has no closing bracket. Gold entities: median number of gold entities in documents without / with valid JSON.}
 \label{tab:diagnostics}
 \footnotesize
-\begin{tabular}{llccccccc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llcccccccc}
 \toprule
-System & Decoding & \makecell{Generated\\offsets} & \makecell{Alignment\\only} & \makecell{Scored\\pipeline} & \makecell{All\\occurrences} & \makecell{Valid\\JSON (\%)} & \makecell{Truncated\\(\% of failures)} & \makecell{Gold entities\\failed / valid} \\
+System & Decoding & \makecell{Generated\\offsets} & \makecell{Alignment\\only} & \makecell{Scored\\pipeline} & \makecell{All\\occurrences} & \makecell{Sequential} & \makecell{Valid\\JSON (\%)} & \makecell{Truncated\\(\% of failures)} & \makecell{Gold entities\\failed / valid} \\
 \midrule
 """ + "\n".join(rows) + r"""
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 
 \vspace{2mm}
 \begin{tabular}{lcccccc}
@@ -519,6 +524,15 @@ for par in ("tc", "gen"):
 for r in csv.DictReader(open(AUD / "e9_bootstrap.csv")):
     name = {"D2": "D2 decoding, CardioCCC (2)", "P2": "P2 pipelines, CardioCCC (2)", "N2": "N2 encoder, CardioCCC (2)"}[r["family"].split(":")[0]]
     H.append((name, f"{short(r['system_a'])} vs {short(r['system_b'])}", r["dF1_pooled"], r["p_boot"], r["p_holm"], "planned before training"))
+for f_, nm in (("seq_alignment.csv", None), ("e9_seq.csv", None)):
+    for r in csv.DictReader(open(AUD / f_)):
+        fm = r["family"].split(":")[0]
+        name = {"A1": "A1 sequential vs first-occurrence alignment, PharmaCoNER (6)", "P1-seq": "P1-seq pipelines, sequential alignment, PharmaCoNER (6)",
+                "A2": "A2 sequential vs first-occurrence alignment, CardioCCC (2)", "P2-seq": "P2-seq pipelines, sequential alignment, CardioCCC (2)"}[fm]
+        lab = re.sub(r"\|(seq|first)$", lambda m: " " + {"seq": "sequential", "first": "first occurrence"}[m.group(1)], r["B"])
+        la = re.sub(r"\|(seq|first)$", lambda m: " " + {"seq": "sequential", "first": "first occurrence"}[m.group(1)], r["A"])
+        clean_lab = lambda t: short(t.split(" ")[0].replace("|clean", "")) + ("" if " " not in t else " " + t.split(" ", 1)[1])
+        H.append((name, f"{clean_lab(la)} vs {clean_lab(lab)}", r["dF1"], r["p_boot"], r["p_holm"], "post hoc"))
 rows = []
 prev = None
 for fam, lab, d, p_, ph, tm in H:
@@ -527,8 +541,8 @@ for fam, lab, d, p_, ph, tm in H:
         prev = fam
     rows.append(f"\\quad {lab} & {float(d):+.2f} & {float(p_):.4f} & {float(ph):.4f} & {'*' if float(ph) < 0.05 else ''} \\\\")
 write("tab_all_tests.tex", r"""{\scriptsize
-\begin{longtable}{lcccc}
-\caption{All hypothesis tests reported in the paper, by Holm family (number of tests in brackets), with the seed-pooled $\Delta$F1 (A $-$ B), the raw bootstrap $p$-value and the Holm-adjusted $p$-value within the family ($^{*}$ $<0.05$). The PharmaCoNER families were fixed before the tests were computed but after the preliminary experiments; the CardioCCC families were fixed before any model was trained on that corpus. The Qwen3 versus Llama 3.1 generative comparison appears twice: with each model's own decoding in the backbone family and with identical fixed decoding in the untuned-decoding family (the version shown in Table~\ref{tab:gap}).}\label{tab:all_tests}\\
+\begin{longtable}{p{0.63\textwidth}cccc}
+\caption{All primary hypothesis tests (official three-class scoring; the scoring-sensitivity reanalyses of Table~\ref{tab:scoring} are not listed), by Holm family (number of tests in brackets), with the seed-pooled $\Delta$F1 (A $-$ B), the raw bootstrap $p$-value and the Holm-adjusted $p$-value within the family ($^{*}$ $<0.05$). The PharmaCoNER families were fixed before the tests were computed but after the preliminary experiments; the CardioCCC families were fixed before any model was trained on that corpus; the alignment families were added after the main analyses. The environment families are shown as planned (seeds resampled independently); the paired reanalysis of Table~\ref{tab:envcheck} gives the same decisions. The Qwen3 versus Llama 3.1 generative comparison appears twice: with each model's own decoding in the backbone family and with identical fixed decoding in the untuned-decoding family (the version shown in Table~\ref{tab:gap}).}\label{tab:all_tests}\\
 \toprule
 Comparison (A vs.\ B) & $\Delta$F1 & $p$ & $p_{\mathrm{Holm}}$ & \\
 \midrule
@@ -548,6 +562,9 @@ ev = {}
 for par in ("tc", "gen"):
     for r in csv.DictReader(open(AUD / f"e10_envcheck_{par}.csv")):
         ev[(r["family"], r["A"].split()[0])] = r
+    for r in csv.DictReader(open(AUD / f"e10_envcheck_{par}_pairedenv.csv")):
+        if r["family"].startswith("ENV"):
+            ev[(r["family"], r["A"].split()[0])] = r  # same seed paired across environments
 def dv(r):
     st_ = "$^{*}$" if r["significant"] == "yes" else ""
     return f"{float(r['dF1']):+.2f} [{float(r['CI95_low']):+.2f}, {float(r['CI95_high']):+.2f}]{st_}"
@@ -558,7 +575,7 @@ for c in ("cima", "fda", "cimafda"):
         rows.append(f"{CNAME[c]}, ep {e[-1]} & {dv(ev[('ENV-T', k)])} & {dv(ev[('ENV-G', k)])} & {dv(ev[('CPT-T', k)])} & {dv(ev[('CPT-G', k)])} \\\\")
 write("tab_envcheck.tex", r"""\begin{table}[!htbp]
 \centering
-\caption{Software-environment check for Llama 3.2 3B (PharmaCoNER, three-class F1, seed-pooled; clean decoding for generation). All six continually pretrained checkpoints were retrained in the current environment with the original recipes and seeds. ENV: retrained minus original run of the same configuration. CPT: continual pretraining minus the no-continual-pretraining control, both trained in the current environment. $\Delta$F1 in percentage points with unadjusted 95\% bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each column (6 tests). The token-classification reruns reproduced the original adapters bit for bit; the non-zero width of their ENV intervals only reflects the independent resampling of seeds in the two arms.}
+\caption{Software-environment check for Llama 3.2 3B (PharmaCoNER, three-class F1, seed-pooled; clean decoding for generation). All six continually pretrained checkpoints were retrained in the current environment with the original recipes and seeds. ENV: retrained minus original run of the same configuration. CPT: continual pretraining minus the no-continual-pretraining control, both trained in the current environment. $\Delta$F1 in percentage points with unadjusted 95\% bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each column (6 tests). ENV intervals pair each seed with the same seed in the other environment; the planned analysis, which resampled seeds independently (Supplementary Material, Section~S5), gives the same decisions. CPT intervals resample seeds independently, as the arms are different models. The token-classification reruns reproduced the original adapters bit for bit.}
 \label{tab:envcheck}
 \footnotesize
 \begin{tabular}{lcccc}
@@ -568,5 +585,39 @@ CPT corpus & ENV, TC & ENV, Gen & CPT, TC (matched) & CPT, Gen (matched) \\
 """ + "\n".join(rows) + r"""
 \bottomrule
 \end{tabular}
+\end{table}
+""")
+
+
+# ---------------------------------------------------------------- Table: alignment of repeated mentions (post hoc sensitivity)
+al = {}
+for f_ in ("seq_alignment.csv", "e9_seq.csv"):
+    for r in csv.DictReader(open(AUD / f_)):
+        al[(r["family"].split(":")[0], r["A"].split("|")[1] if r["A"].startswith("gen") else r["B"].split("|")[1])] = r
+def ci(r, neg=False):
+    sg = -1 if neg else 1
+    lo, hi = sorted((sg * float(r["CI95_low"]), sg * float(r["CI95_high"])))
+    st_ = "$^{*}$" if r["significant"] == "yes" else ""
+    return f"{sg * float(r['dF1']):+.2f} [{lo:+.2f}, {hi:+.2f}]{st_}"
+rows = []
+for corp, fa, fp, ms in (("PharmaCoNER", "A1", "P1-seq", ["llama3", "llama3_1", "llama3_2", "qwen3_8b"]), ("CardioCCC", "A2", "P2-seq", ["llama3_1", "llama3_2"])):
+    for i, m in enumerate(ms):
+        a, p_ = al[(fa, m)], al[(fp, m)]
+        rows.append(f"{corp if i == 0 else ''} & {MNAME[m]} & {float(a['F1_B']):.2f} & {float(a['F1_A']):.2f} & {ci(a)} & {float(p_['F1_A']):.2f} & {ci(p_, neg=True)} \\\\")
+    rows.append("\\addlinespace")
+write("tab_alignment.tex", r"""\begin{table}[!htbp]
+\centering
+\caption{Sensitivity of the generative results to the alignment of repeated mentions (post hoc, clean decoding, official scoring, seed-pooled F1 in \%, common document-level gold). \emph{First}: each generated string aligned to its first occurrence (the scored pipeline). \emph{Sequential}: the $n$-th generated mention of a string aligned to its $n$-th occurrence. Gen $-$ TC: sequential generation minus the token-classification pipeline of the same backbone. $\Delta$F1 with unadjusted 95\% bootstrap CI; $^{*}$ Holm-adjusted $p<0.05$ within each family. Llama 2 and Salamandra, whose generative variants fail, are in Table~\ref{tab:all_tests}.}
+\label{tab:alignment}
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccccc}
+\toprule
+Corpus & Backbone & \makecell{Gen,\\first} & \makecell{Gen,\\sequential} & \makecell{Sequential $-$ first\\$\Delta$F1 [95\% CI]} & TC & \makecell{Gen (sequential) $-$ TC\\$\Delta$F1 [95\% CI]} \\
+\midrule
+""" + "\n".join(rows[:-1]) + r"""
+\bottomrule
+\end{tabular}
+\end{adjustbox}
 \end{table}
 """)
