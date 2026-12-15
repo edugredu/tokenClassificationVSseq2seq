@@ -109,3 +109,10 @@ CardioCCC-dev, test on CardioCCC-test (MultiCardioNER v3, Zenodo 10.5281/zenodo.
 - Prompt: `Generative/basePromptInstruction_farmaco.txt`. The generative scripts take `--entity_types FARMACO`,
   `--test_path` and `--template_path`; the token-classification scripts take `--dataset_path` (defaults reproduce PharmaCoNER).
 - Predictions: `Predictions/cardioccc/` (generative raw outputs and aligned entities per chunk; token-classifier BRAT files per document).
+
+## Software-environment check (Llama 3.2)
+
+`EnvironmentCheck/` retrains all six continually pretrained Llama 3.2 checkpoints in the current environment, in both pipelines,
+with the original recipes and seeds (`e10_envcheck_gen.sh`, `e10_envcheck_tc.slurm`), and tests the environment effect and the
+fully matched continual-pretraining comparison (`e10_envcheck.py`; plan in `ANALYSIS_PLAN.md`). Results: `Analysis/results/e10_envcheck_*.csv`;
+predictions: `Predictions/envcheck/`.
